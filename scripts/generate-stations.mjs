@@ -79,6 +79,8 @@ for (const platform of platforms) {
   const entry = collected.get(diva) ?? {
     diva,
     name: stop.NAME,
+    lat: Number(stop.WGS84_LAT),
+    lon: Number(stop.WGS84_LON),
     lines: new Set(),
     rbls: new Set(),
   };
@@ -91,10 +93,19 @@ const stations = [...collected.values()]
   .map((entry) => ({
     diva: entry.diva,
     name: entry.name,
+    lat: entry.lat,
+    lon: entry.lon,
     lines: [...entry.lines].sort(),
     rbls: [...entry.rbls].sort((a, b) => a - b),
   }))
   .sort((a, b) => a.name.localeCompare(b.name, 'de'));
+
+// Grober Bereich um Wien, damit auch vertauschte Koordinaten auffallen.
+for (const { name, lat, lon } of stations) {
+  if (!(lat > 47.9 && lat < 48.5 && lon > 16 && lon < 16.8)) {
+    throw new Error(`Ungültige Koordinaten für ${name}: ${lat}, ${lon}`);
+  }
+}
 
 await mkdir(new URL('../src/data/', import.meta.url), { recursive: true });
 await writeFile(OUT, `${JSON.stringify(stations, null, 2)}\n`, 'utf8');

@@ -12,6 +12,7 @@ Lokale Browser-App (React): U-Bahn-Station wählen → nächste Züge mit Live-V
 | --- | --- |
 | Live-Datenquelle | Eigener lokaler Proxy vor der Wiener-Linien-OGD-API (`/ogd_realtime/monitor`) |
 | Pünktlichkeit | Nur live bewerten; `pünktlich` = Verspätung −60 s bis +180 s (ÖffiGo-Definition als Regel, ohne ÖffiGo-Daten zu nutzen) |
+| Stationsumfang | U1–U4 und U6, Suche nach Name und Linie |
 | Live-Pünktlichkeitsquote | Global pro gewählter Station über die gerade geladenen Abfahrten; kein Zeitfenster, keine Historie, keine Aufteilung nach Linie/Richtung |
 | Stationsumfang | Alle U1–U6, Suche nach Name und Linie |
 | Störungen | Ja, WL-Meldungen (`stoerunglang`, `stoerungkurz`) |
@@ -39,7 +40,7 @@ Lokale Browser-App (React): U-Bahn-Station wählen → nächste Züge mit Live-V
 
 - **Frontend:** Vite + React + TypeScript; TanStack Query für Polling, Cache und Fehlerzustände.
 - **Lokaler Proxy:** Vite-Middleware (`configureServer`) unter `/api/departures?diva=…`; nutzt das eingebaute Node-`fetch`. Ein einziger Upstream-Request pro Station mit allen RBLs, Cache 25 s, 10-s-Timeout, Merge, Filter auf `ptMetro`, Deduplizierung. Meldungen werden auf RBLs/Linien der Station gefiltert.
-- **Stationskatalog:** statisch aus den drei OGD-CSVs generiert: `{ diva, name, lines, rbls }`; keine CSV zur Laufzeit. Ergebnis: 98 U-Bahn-Stationen.
+- **Stationskatalog:** statisch aus den drei OGD-CSVs generiert: `{ diva, name, lat, lon, lines, rbls }`; keine CSV zur Laufzeit. Ergebnis: 98 U-Bahn-Stationen.
 - **Beispiel-Request:** `monitor?stopId=4111&stopId=…&activateTrafficInfo=stoerunglang&activateTrafficInfo=stoerungkurz`
 - **Datenfluss:** Browser → `/api/departures?diva=…` → WL-API → Normalisierung → JSON.
 
@@ -56,12 +57,19 @@ Lokale Browser-App (React): U-Bahn-Station wählen → nächste Züge mit Live-V
 
 ## 6. UI-Skizze
 
-- Stationssuche mit Linienfilter U1–U6; Favoriten in `localStorage`.
+- Stationssuche mit Linienfilter für U1–U4 und U6; Favoriten in `localStorage`.
 - Abfahrtstafel gruppiert nach Linie/Richtung: Ziel, Planzeit, Istzeit, Countdown, Verspätungs-Badge mit Klartext (`+2 min`, `pünktlich`, `spät`, `keine Echtzeit`), Herkunft der Zeit.
 - Kopfzeile der Abfahrtstafel mit Klartext-Quote „Live: X von N pünktlich · nur Live-Daten, keine Historie“ (keine Farbe als alleiniger Indikator).
 - Störungsblock pro Station; Datenstand „aktualisiert vor X s“.
 - Lade-, Fehler- und Leerzustände; mobile-first; Tastatur und Screenreader; Ampelfarben nie ohne Textbegleitung.
 - Footer/Info-Seite: „Datenquelle: Stadt Wien – data.wien.gv.at (CC BY 4.0)“.
+
+### Stationskarte (Issue #1)
+
+- Die Liste bleibt die Startansicht. „Karte“ lädt Leaflet und React Leaflet bei Bedarf. Der Browser ruft dann Kartenkacheln direkt von [OpenStreetMap](https://operations.osmfoundation.org/policies/tiles/) ab. Bei Ladefehlern bleiben Marker und Liste verwendbar. Keine Standortabfrage und kein Offline-Download.
+- Der Generator übernimmt `WGS84_LAT` und `WGS84_LON` aus den Haltestellendaten der Stadt Wien und prüft vor dem Schreiben, ob die Koordinaten im Raum Wien liegen. Die Karte zeigt alle 98 Stationen oder die Treffer der gemeinsamen Suche und Linienfilter. U5 bleibt bis zur Aufnahme in die Quelldaten ausgeschlossen.
+- Die Linienfarben kennzeichnen die Stationen, ein Stern markiert Favoriten. Die Auswahl hat einen zusätzlichen Ring. Klick, Antippen, Eingabe- oder Leertaste wählen eine Station aus. Das Popup zeigt Name, Linien und die Favoritenfunktion. Über „Karte überspringen“ erreicht man die Abfahrten direkt.
+- Liste und Karte nutzen `selectedDiva` aus `App.tsx`. Filtern und Ansichtswechsel ändern die Auswahl nicht. Nur die ausgewählte Station löst Abfahrtsabfragen aus. Die Marker verwenden ausschließlich lokale Daten.
 
 ## 7. Umsetzungsschritte
 
@@ -85,7 +93,6 @@ Meilensteine: M1 Datenpipeline · M2 Abfahrtstafel · M3 Störungen und Politur.
 2. Erledigt (Issue #3): Höchstens 4 Abfahrten pro Linie/Richtung, im Proxy begrenzt (`src/lib/limit.ts`), kein Zeitfenster und kein „Mehr anzeigen“.
 3. Erledigt (Issue #4): Sprache (Deutsch/Englisch automatisch nach Browsersprache, manuell umschaltbar) und Favoriten-Limit (bewusst kein Limit) sind in Abschnitt 2 entschieden. Dark/Bright Mode → Issue #7.
 4. Soll ein live abgeleiteter Indikator „pünktlich von N bewerteten Zügen“ ergänzt werden? → Issue #5.
-5. Stationen zusätzlich auf einer Karte → Issue #1.
 
 ## 10. Umsetzungsstand (2026-12-18)
 

@@ -1,6 +1,8 @@
 export interface Station {
   diva: string;
   name: string;
+  lat: number;
+  lon: number;
   lines: string[];
   rbls: number[];
 }
