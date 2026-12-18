@@ -22,10 +22,10 @@ export function getDelaySec(plannedAt: string | null, realAt: string | null): nu
 }
 
 export function getStatus(delaySec: number | null): DepartureStatus {
-  if (delaySec === null) return 'keine Echtzeit';
-  if (delaySec < -60) return 'früh';
-  if (delaySec > 180) return 'spät';
-  return 'pünktlich';
+  if (delaySec === null) return 'noRealtime';
+  if (delaySec < -60) return 'early';
+  if (delaySec > 180) return 'late';
+  return 'onTime';
 }
 
 function toDeparture(line: WlLine, raw: WlDeparture): Departure | null {

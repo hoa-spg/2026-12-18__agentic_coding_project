@@ -5,7 +5,7 @@ export interface Station {
   rbls: number[];
 }
 
-export type DepartureStatus = 'pünktlich' | 'früh' | 'spät' | 'keine Echtzeit';
+export type DepartureStatus = 'onTime' | 'early' | 'late' | 'noRealtime';
 
 export interface Departure {
   id: string;

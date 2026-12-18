@@ -26,8 +26,39 @@ body {
 }
 
 button,
-input {
+input,
+select {
   font: inherit;
+}
+
+.app-header-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.language-select {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+select {
+  color: var(--text);
+  background: #141725;
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+  padding: 0.3rem 0.5rem;
+}
+
+select:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
 }
 
 button {
@@ -303,10 +334,10 @@ legend {
   border: 1px solid currentColor;
 }
 
-.status-puenktlich { color: var(--green); }
-.status-frueh { color: var(--blue); }
-.status-spaet { color: var(--red); }
-.status-keine-echtzeit { color: var(--grey); }
+.status-onTime { color: var(--green); }
+.status-early { color: var(--blue); }
+.status-late { color: var(--red); }
+.status-noRealtime { color: var(--grey); }
 
 .on-stop,
 .platform {
@@ -340,6 +371,11 @@ legend {
 .state.error {
   color: var(--text);
   border-color: var(--red);
+}
+
+.error-detail {
+  color: var(--muted);
+  font-size: 0.85rem;
 }
 
 .app-footer {
