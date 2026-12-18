@@ -40,6 +40,8 @@ Pünktlich ist eine Verspätung von −60 s bis +180 s. Ohne `timeReal` oder mit
 
 Die Pünktlichkeitsregel folgt der ÖffiGo-Definition; ÖffiGo-Daten werden nicht verwendet.
 
+Zusätzlich zeigt die Kopfzeile der Abfahrtstafel die Live-Quote der aktuell geladenen Abfahrten („Live: X von N pünktlich · nur Live-Daten, keine Historie“). `früh` und `spät` zählen als unpünktlich, Abfahrten ohne Echtzeit bleiben außen vor. Es werden ausschließlich die gerade geladenen Live-Daten zusammengefasst, keine Historie.
+
 ## Mitarbeit
 
 - `main` ist geschützt: keine direkten Commits, keine direkten Pushes.

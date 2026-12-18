@@ -264,6 +264,13 @@ legend {
   font-size: 0.85rem;
 }
 
+.punctuality {
+  margin: 0 0 0.75rem;
+  color: var(--muted);
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
 .direction-group + .direction-group {
   margin-top: 1.25rem;
 }
