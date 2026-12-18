@@ -41,4 +41,6 @@ Die Pünktlichkeitsregel folgt der ÖffiGo-Definition; ÖffiGo-Daten werden nich
 
 ## Mitarbeit
 
-Es wird ausschließlich auf Feature-Branches gearbeitet: `feature/<issue-nr>-<kurzname>`, z. B. `feature/7-dark-bright-mode`. Direkte Commits auf `main` sind nicht erlaubt; Änderungen kommen per Pull Request zurück.
+- `main` ist geschützt: keine direkten Commits, keine direkten Pushes.
+- Arbeit ausschließlich auf Feature-Branches: `feature/<issue-nr>-<kurzname>` (z. B. `feature/7-dark-bright-mode`).
+- Änderungen kommen nur per Pull Request nach `main` zurück.
