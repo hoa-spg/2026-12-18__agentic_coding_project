@@ -22,12 +22,12 @@ describe('Zeit und Status', () => {
   });
 
   it('hält die Statusgrenzen ein', () => {
-    expect(getStatus(null)).toBe('keine Echtzeit');
-    expect(getStatus(-61)).toBe('früh');
-    expect(getStatus(-60)).toBe('pünktlich');
-    expect(getStatus(0)).toBe('pünktlich');
-    expect(getStatus(180)).toBe('pünktlich');
-    expect(getStatus(181)).toBe('spät');
+    expect(getStatus(null)).toBe('noRealtime');
+    expect(getStatus(-61)).toBe('early');
+    expect(getStatus(-60)).toBe('onTime');
+    expect(getStatus(0)).toBe('onTime');
+    expect(getStatus(180)).toBe('onTime');
+    expect(getStatus(181)).toBe('late');
   });
 });
 
@@ -41,7 +41,7 @@ describe('Normalisierung', () => {
     expect(new Set(departures.map((departure) => departure.line))).toEqual(new Set(['U1', 'U3']));
     expect(departures.every((departure) => departure.plannedAt && departure.realAt)).toBe(true);
     expect(departures.every((departure) => departure.delaySec !== null)).toBe(true);
-    expect(departures.every((departure) => departure.status !== 'keine Echtzeit')).toBe(true);
+    expect(departures.every((departure) => departure.status !== 'noRealtime')).toBe(true);
   });
 
   it('dedapliziert nach Linie, Richtung und Planzeit und bevorzugt Echtzeit', () => {
@@ -99,7 +99,7 @@ describe('Normalisierung', () => {
 
     const [departure] = normalizeDepartures(monitors);
     expect(departure.realAt).toBeNull();
-    expect(departure.status).toBe('keine Echtzeit');
+    expect(departure.status).toBe('noRealtime');
     expect(departure.plannedAt).toBe('2026-12-18T14:00:00.000Z');
   });
 

@@ -1,3 +1,4 @@
+import { t, type Locale } from '../lib/i18n';
 import type { Station } from '../lib/types';
 
 interface Props {
@@ -11,6 +12,7 @@ interface Props {
   favorites: string[];
   onSelect: (diva: string) => void;
   onToggleFavorite: (diva: string) => void;
+  locale: Locale;
 }
 
 export function StationSearch({
@@ -24,24 +26,25 @@ export function StationSearch({
   favorites,
   onSelect,
   onToggleFavorite,
+  locale,
 }: Props) {
   return (
     <section className="panel search" aria-labelledby="search-heading">
-      <h2 id="search-heading">Station wählen</h2>
-      <label htmlFor="station-query">Name oder Teil des Namens</label>
+      <h2 id="search-heading">{t(locale, 'stationSearchHeading')}</h2>
+      <label htmlFor="station-query">{t(locale, 'stationQueryLabel')}</label>
       <input
         id="station-query"
         type="search"
         value={query}
-        placeholder="z. B. Stephansplatz"
+        placeholder={t(locale, 'stationQueryPlaceholder')}
         autoComplete="off"
         onChange={(event) => onQueryChange(event.target.value)}
       />
 
       <fieldset className="line-filter">
-        <legend>Linie</legend>
+        <legend>{t(locale, 'lineLegend')}</legend>
         <button type="button" aria-pressed={line === null} onClick={() => onLineChange(null)}>
-          Alle
+          {t(locale, 'lineAll')}
         </button>
         {lines.map((value) => (
           <button
@@ -57,10 +60,12 @@ export function StationSearch({
       </fieldset>
 
       <p className="result-count" role="status">
-        {results.length} Stationen
+        {t(locale, results.length === 1 ? 'stationCountOne' : 'stationCountMany', {
+          count: results.length,
+        })}
       </p>
       {results.length === 0 ? (
-        <p>Keine passende Station gefunden.</p>
+        <p>{t(locale, 'noStationsFound')}</p>
       ) : (
         <ul className="station-list">
           {results.map((station) => {
@@ -86,10 +91,10 @@ export function StationSearch({
                   type="button"
                   className="favorite-button"
                   aria-pressed={isFavorite}
-                  aria-label={`${isFavorite ? 'Favorit entfernen' : 'Als Favorit merken'}: ${station.name}`}
+                  aria-label={`${t(locale, isFavorite ? 'favoriteRemove' : 'favoriteAdd')}: ${station.name}`}
                   onClick={() => onToggleFavorite(station.diva)}
                 >
-                  {isFavorite ? 'Gemerkt' : 'Merken'}
+                  {t(locale, isFavorite ? 'favoriteSaved' : 'favoriteSave')}
                 </button>
               </li>
             );
