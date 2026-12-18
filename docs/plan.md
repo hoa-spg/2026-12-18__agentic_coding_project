@@ -23,6 +23,7 @@ Lokale Browser-App (React): U-Bahn-Station wählen → nächste Züge mit Live-V
 | Dark Mode | Offen → Issue #7 (nicht Teil von Issue #4) |
 | Sortierung der Züge | Global nach effektiver Abfahrtszeit: `realAt` (beste Live-Prognose), sonst `plannedAt`; ohne beide Zeitangaben zuletzt nach `countdown`, sonst stabile Ursprungsreihenfolge. Gruppen (Linie/Richtung) erscheinen nach ihrer frühesten Abfahrt, innerhalb der Gruppe gilt dieselbe Sortierung. `onStop` wird nur als Badge angezeigt und nicht vorgezogen; abgefahrene Züge bleiben bis zum nächsten Polling in der Zeitreihenfolge. |
 | Abfahrten-Limit | Höchstens 4 Abfahrten pro Linie/Richtung, direkt im Proxy nach Deduplizierung angewendet (`src/lib/limit.ts`) und in der Abfahrtstafel zusätzlich abgesichert; kein „Mehr anzeigen“, Abfahrten ohne `countdown` werden normal mitgezählt |
+| Zeitenabgleich (Issue #6) | Manuell; je zwei Züge für U1 Leopoldau/Oberlaa und U3 Simmering/Ottakring; Sichtprüfung auf Desktop- und Mobilbreite |
 
 ## 3. Datenquellen (am 2026-12-18 verifiziert)
 
@@ -86,7 +87,7 @@ Meilensteine: M1 Datenpipeline · M2 Abfahrtstafel · M3 Störungen und Politur.
 
 - Unit-Tests für Verspätungsberechnung, Statusgrenzen, Deduplizierung, Sortierung (Echtzeit, Planzeit, fehlende Echtzeit, `onStop`, echte WL-Fixture) und Live-Quote (gemischte Statuswerte, leere Menge).
 - `npm run lint`, `npm run typecheck`, `npm run build`, `npm test` (sobald vorhanden).
-- Manueller Abgleich der angezeigten Zeiten mit der WL-Monitor-Antwort für Stephansplatz (`diva=60201320`) → Issue #6.
+- Manueller Abgleich der angezeigten Zeiten mit der WL-Monitor-Antwort für Stephansplatz (`diva=60201320`) → Issue #6: am 2026-12-18 durchgeführt; [Protokoll mit acht Stichproben, Sonderfällen und Screenshots](zeitenabgleich-stephansplatz.md). Die Zeitwerte stimmen überein. Der [Bugbericht B1](bugs/6-fehlende-planzeit.md) dokumentiert die missverständliche Anzeige „keine Echtzeit“ bei fehlender Planzeit trotz vorhandener Istzeit.
 
 ## 9. Offene Punkte
 
@@ -102,6 +103,8 @@ Grundgerüst, Datenpipeline und UI sind angelegt: React 19.3.1, Vite 8, TanStack
 Zu Punkt 9.1 (Issue #2, umgesetzt): Die Abfahrten werden in `src/lib/sort.ts` global nach effektiver Abfahrtszeit sortiert (`realAt`, sonst `plannedAt`; ohne Zeitangabe zuletzt nach `countdown`). Die Normalisierung sortiert vor der Begrenzung, die Tafel zusätzlich vor der Gruppierung; Gruppen erscheinen nach ihrer frühesten Abfahrt. `onStop` wird nur als Badge angezeigt, abgefahrene Züge bleiben bis zum nächsten Polling in der Zeitreihenfolge. Zu Punkt 9.2 (Issue #3, umgesetzt): Die Abfahrtstafel zeigt höchstens 4 Abfahrten pro Linie/Richtung. Die Grenze liegt als pure Funktion in `src/lib/limit.ts`, wird im Proxy nach Normalisierung und Deduplizierung angewendet (weniger Daten über die Leitung) und ist per Unit-Test abgedeckt. Ein Zeitfenster und ein „Mehr anzeigen“ gibt es bewusst nicht; Abfahrten ohne `countdown` werden regulär mitgezählt. Die Live-Quote bezieht sich damit auf die tatsächlich geladenen, begrenzten Abfahrten. Issue #5 ist umgesetzt: `src/lib/punctuality.ts` berechnet die Live-Quote, die Kopfzeile der Abfahrtstafel zeigt sie im Klartext, Unit-Tests decken gemischte Statuswerte und die leere Menge ab, und `README.md` weist auf den reinen Live-Charakter hin. Die übrigen offenen Punkte sind als GitHub-Issues #1–#4 und #6 erfasst; Issue #7 ergänzt Dark/Bright Mode, Issue #8 die Arbeitsweise.
 
 Zu Issue #4 (umgesetzt): Die Oberfläche liegt auf Deutsch und Englisch vor (`src/lib/i18n.ts`). Ohne gespeicherte Auswahl entscheidet die primäre Browsersprache (`de*` → Deutsch, sonst Englisch, ohne Browsersprache Deutsch); der Umschalter im Header speichert die Wahl in `localStorage`. Statuscodes im Datenmodell sind sprachneutral (`onTime`, `early`, `late`, `noRealtime`), die Anzeige übersetzt sie. WL-Störungsmeldungen bleiben unverändert in der gelieferten Sprache. Favoriten haben bewusst kein Limit.
+
+Issue #6: Der manuelle Zeitenabgleich ist dokumentiert. Eine echte WL-Antwort mit 114 normalisierten U1/U3-Abfahrten wurde am 2026-12-18 um 16:34:16 MEZ mit dem Proxy und der UI verglichen. Je zwei Züge der vier regulären Zielgruppen stimmen bei Planzeit, Istzeit, Countdown, Verspätung und Status überein. Die Sichtprüfung erfolgte bei 1440 × 1000 und 390 × 844 CSS-Pixeln. Es wurde genau eine WL-Abfrage ausgeführt; für die Sichtprüfung wurde dieselbe Antwort im temporären Prüfprozess festgehalten. Roh-/Proxy-JSON und Hilfsskripte werden nicht versioniert. Screenshots und Protokoll liegen unter `docs/`. Der zusätzliche Beschriftungsbefund B1 bleibt offen; Anwendungscode und Live-Polling wurden nicht geändert. Lint, Typprüfung, Build und alle 11 bestehenden Offline-Tests sind erfolgreich.
 
 ## 11. Arbeitsweise
 
