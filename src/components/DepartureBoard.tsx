@@ -1,4 +1,5 @@
 import { formatAge, formatCountdown, formatDelay, formatTime } from '../lib/format';
+import { formatPunctuality, summarizePunctuality } from '../lib/punctuality';
 import type { Departure } from '../lib/types';
 
 interface Props {
@@ -22,6 +23,7 @@ export function DepartureBoard({ departures, updatedAt, now }: Props) {
     group.push(departure);
     groups.set(key, group);
   }
+  const punctuality = formatPunctuality(summarizePunctuality(departures));
 
   return (
     <section className="panel board" aria-labelledby="board-heading">
@@ -29,6 +31,9 @@ export function DepartureBoard({ departures, updatedAt, now }: Props) {
         <h2 id="board-heading">Nächste Züge</h2>
         <p className="data-age" role="status">
           Aktualisiert {formatAge(updatedAt, now)}
+        </p>
+        <p className="punctuality" role="status">
+          {punctuality}
         </p>
       </div>
 

@@ -68,6 +68,9 @@ describe('App', () => {
     expect(await screen.findByText('Richtung Leopoldau')).toBeTruthy();
     expect(screen.getByText('Richtung Ottakring')).toBeTruthy();
     expect(screen.getByText('pünktlich')).toBeTruthy();
+    expect(
+      screen.getByText('Live: 1 von 1 pünktlich · nur Live-Daten, keine Historie'),
+    ).toBeTruthy();
     expect(screen.getAllByText('keine Echtzeit').length).toBeGreaterThan(0);
     expect(screen.getByText('U1 gestört')).toBeTruthy();
     expect(screen.getByText(/Aktualisiert vor/)).toBeTruthy();
