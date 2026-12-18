@@ -1,6 +1,7 @@
 import { formatAge, formatCountdown, formatDelay, formatTime, statusLabel } from '../lib/format';
 import { limitDepartures } from '../lib/limit';
 import { formatPunctuality, summarizePunctuality } from '../lib/punctuality';
+import { sortDepartures } from '../lib/sort';
 
 import { t, type Locale } from '../lib/i18n';
 import type { Departure } from '../lib/types';
@@ -13,7 +14,7 @@ interface Props {
 }
 
 export function DepartureBoard({ departures, updatedAt, now, locale }: Props) {
-  const limited = limitDepartures(departures);
+  const limited = limitDepartures(sortDepartures(departures));
   const groups = new Map<string, Departure[]>();
   for (const departure of limited) {
     const key = `${departure.line}|${departure.towards}`;
