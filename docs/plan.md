@@ -20,7 +20,7 @@ Lokale Browser-App (React): U-Bahn-Station wählen → nächste Züge mit Live-V
 | Sprache | Deutsch und Englisch; automatisch aus der Browsersprache (`de*` → Deutsch, sonst Englisch), im Header manuell umschaltbar. Auswahl in `localStorage` (`ubahn-wien:language`), `<html lang>` und Seitentitel folgen der Sprache. |
 | Störungsmeldungen | WL-Meldungen werden ungefiltert in der gelieferten Sprache angezeigt (kein `languageId`-Filter); die Sprachwahl betrifft nur die Oberfläche |
 | Favoriten | Kein Limit; unbegrenzt in `localStorage` (`ubahn-wien:favorites`), Favoriten werden in der Stationsliste oben einsortiert |
-| Dark Mode | Offen → Issue #7 (nicht Teil von Issue #4) |
+| Dark Mode | System folgt der Browsereinstellung (`prefers-color-scheme`), im Header manuell zwischen System, Hell und Dunkel umschaltbar; Auswahl in `localStorage` (`ubahn-wien:theme`), `data-theme` und `color-scheme` auf `<html>` |
 | Sortierung der Züge | Global nach effektiver Abfahrtszeit: `realAt` (beste Live-Prognose), sonst `plannedAt`; ohne beide Zeitangaben zuletzt nach `countdown`, sonst stabile Ursprungsreihenfolge. Gruppen (Linie/Richtung) erscheinen nach ihrer frühesten Abfahrt, innerhalb der Gruppe gilt dieselbe Sortierung. `onStop` wird nur als Badge angezeigt und nicht vorgezogen; abgefahrene Züge bleiben bis zum nächsten Polling in der Zeitreihenfolge. |
 | Abfahrten-Limit | Höchstens 4 Abfahrten pro Linie/Richtung, direkt im Proxy nach Deduplizierung angewendet (`src/lib/limit.ts`) und in der Abfahrtstafel zusätzlich abgesichert; kein „Mehr anzeigen“, Abfahrten ohne `countdown` werden normal mitgezählt |
 
@@ -92,7 +92,7 @@ Meilensteine: M1 Datenpipeline · M2 Abfahrtstafel · M3 Störungen und Politur.
 
 1. Erledigt (Issue #2): Sortierung global nach effektiver Abfahrtszeit (`realAt`, sonst `plannedAt`; ohne Zeitangabe zuletzt nach `countdown`), umgesetzt in `src/lib/sort.ts` inklusive Unit-Tests. `onStop` bleibt reines Badge; abgefahrene Züge bleiben bis zum nächsten Polling in der Zeitreihenfolge.
 2. Erledigt (Issue #3): Höchstens 4 Abfahrten pro Linie/Richtung, im Proxy begrenzt (`src/lib/limit.ts`), kein Zeitfenster und kein „Mehr anzeigen“.
-3. Erledigt (Issue #4): Sprache (Deutsch/Englisch automatisch nach Browsersprache, manuell umschaltbar) und Favoriten-Limit (bewusst kein Limit) sind in Abschnitt 2 entschieden. Dark/Bright Mode → Issue #7.
+3. Erledigt (Issue #4): Sprache (Deutsch/Englisch automatisch nach Browsersprache, manuell umschaltbar) und Favoriten-Limit (bewusst kein Limit) sind in Abschnitt 2 entschieden. Erledigt (Issue #7): Dark/Bright Mode folgt standardmäßig dem System und ist im Header umschaltbar (siehe Abschnitt 2).
 4. Soll ein live abgeleiteter Indikator „pünktlich von N bewerteten Zügen“ ergänzt werden? → Issue #5.
 
 ## 10. Umsetzungsstand (2026-12-18)
@@ -102,6 +102,8 @@ Grundgerüst, Datenpipeline und UI sind angelegt: React 19.3.1, Vite 8, TanStack
 Zu Punkt 9.1 (Issue #2, umgesetzt): Die Abfahrten werden in `src/lib/sort.ts` global nach effektiver Abfahrtszeit sortiert (`realAt`, sonst `plannedAt`; ohne Zeitangabe zuletzt nach `countdown`). Die Normalisierung sortiert vor der Begrenzung, die Tafel zusätzlich vor der Gruppierung; Gruppen erscheinen nach ihrer frühesten Abfahrt. `onStop` wird nur als Badge angezeigt, abgefahrene Züge bleiben bis zum nächsten Polling in der Zeitreihenfolge. Zu Punkt 9.2 (Issue #3, umgesetzt): Die Abfahrtstafel zeigt höchstens 4 Abfahrten pro Linie/Richtung. Die Grenze liegt als pure Funktion in `src/lib/limit.ts`, wird im Proxy nach Normalisierung und Deduplizierung angewendet (weniger Daten über die Leitung) und ist per Unit-Test abgedeckt. Ein Zeitfenster und ein „Mehr anzeigen“ gibt es bewusst nicht; Abfahrten ohne `countdown` werden regulär mitgezählt. Die Live-Quote bezieht sich damit auf die tatsächlich geladenen, begrenzten Abfahrten. Issue #5 ist umgesetzt: `src/lib/punctuality.ts` berechnet die Live-Quote, die Kopfzeile der Abfahrtstafel zeigt sie im Klartext, Unit-Tests decken gemischte Statuswerte und die leere Menge ab, und `README.md` weist auf den reinen Live-Charakter hin. Die übrigen offenen Punkte sind als GitHub-Issues #1–#4 und #6 erfasst; Issue #7 ergänzt Dark/Bright Mode, Issue #8 die Arbeitsweise.
 
 Zu Issue #4 (umgesetzt): Die Oberfläche liegt auf Deutsch und Englisch vor (`src/lib/i18n.ts`). Ohne gespeicherte Auswahl entscheidet die primäre Browsersprache (`de*` → Deutsch, sonst Englisch, ohne Browsersprache Deutsch); der Umschalter im Header speichert die Wahl in `localStorage`. Statuscodes im Datenmodell sind sprachneutral (`onTime`, `early`, `late`, `noRealtime`), die Anzeige übersetzt sie. WL-Störungsmeldungen bleiben unverändert in der gelieferten Sprache. Favoriten haben bewusst kein Limit.
+
+Zu Issue #7 (umgesetzt): `src/lib/theme.ts` unterscheidet die Präferenzen `system`, `light` und `dark` (`localStorage`-Key `ubahn-wien:theme`, Standard `system`). Bei `system` folgt die Darstellung `prefers-color-scheme` und reagiert auf Änderungen; im Header stehen System, Hell und Dunkel auf Deutsch und Englisch zur Wahl. `data-theme` und `color-scheme` werden auf `<html>` gesetzt, `index.html`/`src/main.tsx` setzen das Theme vor dem ersten React-Render. `src/styles.css` definiert Farbvariablen für beide Modi (`:root` dunkel, `:root[data-theme='light']` hell).
 
 ## 11. Arbeitsweise
 

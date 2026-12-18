@@ -7,6 +7,14 @@ import { getDepartures } from './lib/api';
 import { loadFavorites, saveFavorites } from './lib/favorites';
 import { detectLocale, isLocale, LANGUAGE_KEY, t, type Locale } from './lib/i18n';
 import { defaultStation, findStations, lines, stations } from './lib/stations';
+import {
+  applyTheme,
+  detectTheme,
+  isThemePreference,
+  resolveTheme,
+  THEME_KEY,
+  type ThemePreference,
+} from './lib/theme';
 import type { Station } from './lib/types';
 
 const byDiva = new Map(stations.map((station) => [station.diva, station]));
@@ -21,12 +29,19 @@ function initialStation(): string {
   }
 }
 
+function initialPrefersDark(): boolean {
+  if (typeof window.matchMedia !== 'function') return true;
+  return window.matchMedia('(prefers-color-scheme: dark)').matches;
+}
+
 export default function App() {
   const [selectedDiva, setSelectedDiva] = useState(initialStation);
   const [query, setQuery] = useState('');
   const [line, setLine] = useState<string | null>(null);
   const [favorites, setFavorites] = useState<string[]>(loadFavorites);
   const [locale, setLocale] = useState<Locale>(() => detectLocale());
+  const [theme, setTheme] = useState<ThemePreference>(() => detectTheme());
+  const [prefersDark, setPrefersDark] = useState(initialPrefersDark);
   const [now, setNow] = useState(() => Date.now());
 
   useEffect(() => {
@@ -50,6 +65,24 @@ export default function App() {
       return;
     }
   }, [locale]);
+
+  useEffect(() => {
+    if (typeof window.matchMedia !== 'function') return;
+    const media = window.matchMedia('(prefers-color-scheme: dark)');
+    const update = () => setPrefersDark(media.matches);
+    update();
+    media.addEventListener('change', update);
+    return () => media.removeEventListener('change', update);
+  }, []);
+
+  useEffect(() => {
+    applyTheme(resolveTheme(theme, prefersDark));
+    try {
+      localStorage.setItem(THEME_KEY, theme);
+    } catch {
+      return;
+    }
+  }, [theme, prefersDark]);
 
   useEffect(() => {
     const timer = window.setInterval(() => setNow(Date.now()), 5_000);
@@ -88,18 +121,33 @@ export default function App() {
       <header className="app-header">
         <div className="app-header-row">
           <h1>{t(locale, 'appTitle')}</h1>
-          <label className="language-select">
-            <span>{t(locale, 'languageLabel')}</span>
-            <select
-              value={locale}
-              onChange={(event) => {
-                if (isLocale(event.target.value)) setLocale(event.target.value);
-              }}
-            >
-              <option value="de">Deutsch</option>
-              <option value="en">English</option>
-            </select>
-          </label>
+          <div className="header-controls">
+            <label className="setting-select">
+              <span>{t(locale, 'languageLabel')}</span>
+              <select
+                value={locale}
+                onChange={(event) => {
+                  if (isLocale(event.target.value)) setLocale(event.target.value);
+                }}
+              >
+                <option value="de">Deutsch</option>
+                <option value="en">English</option>
+              </select>
+            </label>
+            <label className="setting-select">
+              <span>{t(locale, 'themeLabel')}</span>
+              <select
+                value={theme}
+                onChange={(event) => {
+                  if (isThemePreference(event.target.value)) setTheme(event.target.value);
+                }}
+              >
+                <option value="system">{t(locale, 'themeSystem')}</option>
+                <option value="light">{t(locale, 'themeLight')}</option>
+                <option value="dark">{t(locale, 'themeDark')}</option>
+              </select>
+            </label>
+          </div>
         </div>
         <p>{t(locale, 'appSubtitle')}</p>
       </header>

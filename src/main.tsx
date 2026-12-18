@@ -3,6 +3,13 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import App from './App';
 import './styles.css';
+import { applyTheme, detectTheme, resolveTheme } from './lib/theme';
+
+const prefersDark =
+  typeof window.matchMedia === 'function' &&
+  window.matchMedia('(prefers-color-scheme: dark)').matches;
+
+applyTheme(resolveTheme(detectTheme(), prefersDark));
 
 const queryClient = new QueryClient();
 
