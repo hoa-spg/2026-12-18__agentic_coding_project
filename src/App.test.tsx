@@ -149,6 +149,8 @@ describe('App', () => {
     fireEvent.change(search, { target: { value: 'xyz' } });
     expect(screen.getByText('Keine passende Station gefunden.')).toBeTruthy();
     expect(screen.getByRole('heading', { name: 'Siebenhirten' })).toBeTruthy();
+  });
+
   it('legt kein Favoriten-Limit fest', () => {
     const seeded = stations.slice(0, 20);
     const extra = stations[20];
