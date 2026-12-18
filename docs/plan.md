@@ -78,7 +78,7 @@ Meilensteine: M1 Datenpipeline · M2 Abfahrtstafel · M3 Störungen und Politur.
 
 - Unit-Tests für Verspätungsberechnung, Statusgrenzen, Deduplizierung und Live-Quote (gemischte Statuswerte, leere Menge).
 - `npm run lint`, `npm run typecheck`, `npm run build`, `npm test` (sobald vorhanden).
-- Manueller Abgleich der angezeigten Zeiten mit der WL-Monitor-Antwort für Stephansplatz (`diva=60201320`) → Issue #6: am 2026-12-18 durchgeführt; [Protokoll mit acht Stichproben, Sonderfällen und Screenshots](zeitenabgleich-stephansplatz.md). Numerische Werte stimmen überein; Beschriftungsbefund B1 ist als Folgeaufgabe dokumentiert.
+- Manueller Abgleich der angezeigten Zeiten mit der WL-Monitor-Antwort für Stephansplatz (`diva=60201320`) → Issue #6: am 2026-12-18 durchgeführt; [Protokoll mit acht Stichproben, Sonderfällen und Screenshots](zeitenabgleich-stephansplatz.md). Die Zeitwerte stimmen überein. Der [Bugbericht B1](bugs/6-fehlende-planzeit.md) dokumentiert die missverständliche Anzeige „keine Echtzeit“ bei fehlender Planzeit trotz vorhandener Istzeit.
 
 ## 9. Offene Punkte
 
@@ -87,7 +87,6 @@ Meilensteine: M1 Datenpipeline · M2 Abfahrtstafel · M3 Störungen und Politur.
 3. Erledigt (Issue #4): Sprache (Deutsch/Englisch automatisch nach Browsersprache, manuell umschaltbar) und Favoriten-Limit (bewusst kein Limit) sind in Abschnitt 2 entschieden. Dark/Bright Mode → Issue #7.
 4. Soll ein live abgeleiteter Indikator „pünktlich von N bewerteten Zügen“ ergänzt werden? → Issue #5.
 5. Stationen zusätzlich auf einer Karte → Issue #1.
-6. Fehlende Planzeit trotz vorhandener Istzeit wird als „keine Echtzeit“ beschriftet → [lokaler Bugbericht B1](bugs/6-fehlende-planzeit.md); noch kein GitHub-Issue veröffentlicht.
 
 ## 10. Umsetzungsstand (2026-12-18)
 
