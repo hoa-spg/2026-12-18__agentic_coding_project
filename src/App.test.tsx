@@ -99,4 +99,43 @@ describe('App', () => {
       screen.getByRole('button', { name: 'Favorit entfernen: Stephansplatz' }),
     ).toBeTruthy();
   });
+
+  it('zeigt alle Stationen ohne zusätzliche Abfragen und lädt Abfahrten bei Auswahl', async () => {
+    renderApp();
+    await screen.findByText('Richtung Leopoldau');
+    const requests = vi.mocked(fetch).mock.calls.length;
+    fireEvent.click(screen.getByRole('button', { name: 'Karte' }));
+    const current = await screen.findByRole('button', { name: 'Stephansplatz · U1, U3' });
+    expect(current.getAttribute('aria-current')).toBe('true');
+    expect(screen.getAllByRole('button', { name: / · U/ })).toHaveLength(stations.length);
+    expect(fetch).toHaveBeenCalledTimes(requests);
+
+    const marker = screen.getByRole('button', { name: 'Siebenhirten · U6' });
+    fireEvent.click(marker);
+    expect(screen.getByRole('heading', { name: 'Siebenhirten' })).toBeTruthy();
+    expect(marker.getAttribute('aria-current')).toBe('true');
+    expect(fetch).toHaveBeenCalledWith('/api/departures?diva=60201235', expect.anything());
+    fireEvent.click(await screen.findByRole('button', { name: 'Als Favorit merken: Siebenhirten' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Liste' }));
+    expect(screen.getByRole('button', { name: 'Favorit entfernen: Siebenhirten' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: /^Siebenhirten/ }).getAttribute('aria-current')).toBe('true');
+  });
+
+  it('teilt Filter und Suche mit der Karte und erlaubt Auswahl per Tastatur', async () => {
+    renderApp();
+    fireEvent.click(screen.getByRole('button', { name: 'U6' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Karte' }));
+    await screen.findByRole('button', { name: 'Siebenhirten · U6' });
+    expect(screen.getAllByRole('button', { name: / · U/ })).toHaveLength(24);
+
+    const search = screen.getByRole('searchbox');
+    fireEvent.change(search, { target: { value: 'Siebenhirten' } });
+    expect(screen.getAllByRole('button', { name: / · U/ })).toHaveLength(1);
+    expect(screen.getByRole('heading', { name: 'Stephansplatz' })).toBeTruthy();
+    fireEvent.keyDown(screen.getByRole('button', { name: 'Siebenhirten · U6' }), { key: 'Enter' });
+    expect(screen.getByRole('heading', { name: 'Siebenhirten' })).toBeTruthy();
+    fireEvent.change(search, { target: { value: 'xyz' } });
+    expect(screen.getByText('Keine passende Station gefunden.')).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'Siebenhirten' })).toBeTruthy();
+  });
 });

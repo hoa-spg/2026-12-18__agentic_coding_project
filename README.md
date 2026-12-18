@@ -11,6 +11,12 @@ npm run dev
 
 Die App läuft unter der von Vite ausgegebenen lokalen Adresse (standardmäßig `http://localhost:5173`). Aktualisiert wird alle 30 Sekunden; der Proxy cachet 25 Sekunden.
 
+## Stationskarte
+
+Unter der Suche wechselt „Karte“ von der Liste zur Karte. Suche, Linienfilter, Auswahl und Favoriten bleiben erhalten. Einen Marker anklicken oder mit der Eingabe- oder Leertaste auswählen, um die Abfahrten zu sehen. Im Popup lässt sich die Station als Favorit merken.
+
+Erst beim Öffnen der Karte lädt der Browser den Hintergrund von [OpenStreetMap](https://www.openstreetmap.org/copyright). Bei fehlender Verbindung bleiben die Stationsdaten lokal verfügbar.
+
 ## Befehle
 
 | Befehl | Zweck |
@@ -24,7 +30,7 @@ Die App läuft unter der von Vite ausgegebenen lokalen Adresse (standardmäßig 
 
 ## Aufbau
 
-- `src/data/stations.json`: statischer Katalog mit `diva`, `name`, `lines`, `rbls` (98 Stationen).
+- `src/data/stations.json`: statischer Katalog mit `diva`, `name`, `lat`, `lon`, `lines`, `rbls` (98 Stationen).
 - `server/departures.ts`: Vite-Middleware, ein WL-Request pro Station mit allen RBLs, 25-s-Cache, Fehlerzustände.
 - `src/lib/normalize.ts`: Filter auf `ptMetro`, Deduplizierung, Verspätung und Statuslogik.
 - `src/App.tsx` und `src/components/`: Suche, Linienfilter, Favoriten, Abfahrtstafel, Störungen.
