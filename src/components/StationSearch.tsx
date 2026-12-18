@@ -66,7 +66,9 @@ export function StationSearch({
 
       <div className="station-views">
         <p className="result-count" role="status">
-          {results.length} {results.length === 1 ? 'Station' : 'Stationen'}
+          {t(locale, results.length === 1 ? 'stationCountOne' : 'stationCountMany', {
+            count: results.length,
+          })}
         </p>
         <div role="group" aria-label="Ansicht">
           <button type="button" aria-pressed={!showMap} onClick={() => setShowMap(false)}>
@@ -84,7 +86,7 @@ export function StationSearch({
         </div>
       </div>
       {results.length === 0 ? (
-        <p>Keine passende Station gefunden.</p>
+        <p>{t(locale, 'noStationsFound')}</p>
       ) : showMap ? (
         <Suspense fallback={<p role="status">Karte wird geladen …</p>}>
           <StationMap
@@ -95,13 +97,6 @@ export function StationSearch({
             onToggleFavorite={onToggleFavorite}
           />
         </Suspense>
-      <p className="result-count" role="status">
-        {t(locale, results.length === 1 ? 'stationCountOne' : 'stationCountMany', {
-          count: results.length,
-        })}
-      </p>
-      {results.length === 0 ? (
-        <p>{t(locale, 'noStationsFound')}</p>
       ) : (
         <ul className="station-list">
           {results.map((station) => {
