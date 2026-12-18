@@ -1,3 +1,4 @@
+import { sortDepartures } from './sort.ts';
 import type {
   Departure,
   DepartureStatus,
@@ -71,7 +72,7 @@ export function normalizeDepartures(monitors: WlMonitor[] | undefined): Departur
     }
   }
 
-  return [...unique.values()];
+  return sortDepartures([...unique.values()]);
 }
 
 export function normalizeMessages(data: WlData | undefined, station: Station): Message[] {

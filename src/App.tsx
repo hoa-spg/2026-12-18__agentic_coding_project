@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { DepartureBoard } from './components/DepartureBoard';
 import { Disruptions } from './components/Disruptions';
 import { StationSearch } from './components/StationSearch';
@@ -110,11 +110,11 @@ export default function App() {
     retry: 1,
   });
 
-  function toggleFavorite(diva: string): void {
+  const toggleFavorite = useCallback((diva: string) => {
     setFavorites((current) =>
       current.includes(diva) ? current.filter((id) => id !== diva) : [...current, diva],
     );
-  }
+  }, []);
 
   return (
     <div className="app">
@@ -168,7 +168,7 @@ export default function App() {
         />
 
         <section className="panel selected" aria-labelledby="selected-heading">
-          <h2 id="selected-heading">{station.name}</h2>
+          <h2 id="selected-heading" tabIndex={-1} aria-live="polite">{station.name}</h2>
           <p className="station-lines">
             {station.lines.map((value) => (
               <span key={value} className={`line-dot line-${value}`}>

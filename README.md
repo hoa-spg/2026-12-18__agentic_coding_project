@@ -11,6 +11,12 @@ npm run dev
 
 Die App läuft unter der von Vite ausgegebenen lokalen Adresse (standardmäßig `http://localhost:5173`). Aktualisiert wird alle 30 Sekunden; der Proxy cachet 25 Sekunden.
 
+## Stationskarte
+
+Unter der Suche wechselt „Karte“ von der Liste zur Karte. Suche, Linienfilter, Auswahl und Favoriten bleiben erhalten. Einen Marker anklicken oder mit der Eingabe- oder Leertaste auswählen, um die Abfahrten zu sehen. Im Popup lässt sich die Station als Favorit merken.
+
+Erst beim Öffnen der Karte lädt der Browser den Hintergrund von [OpenStreetMap](https://www.openstreetmap.org/copyright). Bei fehlender Verbindung bleiben die Stationsdaten lokal verfügbar.
+
 ## Befehle
 
 | Befehl | Zweck |
@@ -24,14 +30,16 @@ Die App läuft unter der von Vite ausgegebenen lokalen Adresse (standardmäßig 
 
 ## Aufbau
 
-- `src/data/stations.json`: statischer Katalog mit `diva`, `name`, `lines`, `rbls` (98 Stationen).
+- `src/data/stations.json`: statischer Katalog mit `diva`, `name`, `lat`, `lon`, `lines`, `rbls` (98 Stationen).
 - `server/departures.ts`: Vite-Middleware, ein WL-Request pro Station mit allen RBLs, 25-s-Cache, Fehlerzustände.
 - `src/lib/normalize.ts`: Filter auf `ptMetro`, Deduplizierung, Verspätung und Statuslogik.
+- `src/lib/sort.ts`: sortiert global nach effektiver Abfahrtszeit (`realAt`, sonst `plannedAt`), ohne Zeitangabe zuletzt nach `countdown`.
+- `src/lib/limit.ts`: begrenzt die Abfahrten auf höchstens 4 pro Linie/Richtung (im Proxy nach der Sortierung angewendet).
 - `src/lib/i18n.ts`: Oberflächentexte auf Deutsch und Englisch; Sprache folgt der Browsersprache und ist im Header umschaltbar.
 - `src/lib/theme.ts`: Darstellung folgt standardmäßig `prefers-color-scheme` und ist im Header zwischen System, Hell und Dunkel umschaltbar (`localStorage`-Key `ubahn-wien:theme`).
 - `src/App.tsx` und `src/components/`: Suche, Linienfilter, Favoriten (ohne Limit), Abfahrtstafel, Störungen.
 
-Pünktlich ist eine Verspätung von −60 s bis +180 s. Ohne `timeReal` oder mit `realtimeSupported = false` wird nur die Planzeit angezeigt.
+Pünktlich ist eine Verspätung von −60 s bis +180 s. Ohne `timeReal` oder mit `realtimeSupported = false` wird nur die Planzeit angezeigt. Pro Linie/Richtung werden höchstens 4 Abfahrten angezeigt; die Begrenzung erfolgt bereits im Proxy nach der Sortierung. Züge werden nach `timeReal` (sonst `timePlanned`) sortiert; Gruppen erscheinen nach ihrer frühesten Abfahrt. `onStop` wird nur als textliches Badge angezeigt und nicht vorgezogen; abgefahrene Züge bleiben bis zum nächsten Polling in der Zeitreihenfolge.
 
 ## Datenquellen
 
