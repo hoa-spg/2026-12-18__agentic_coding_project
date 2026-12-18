@@ -83,4 +83,8 @@ Meilensteine: M1 Datenpipeline · M2 Abfahrtstafel · M3 Störungen und Politur.
 
 Grundgerüst, Datenpipeline und UI sind angelegt: React 19.3.1, Vite 8, TanStack Query 5, TypeScript 6 (typescript-eslint 8 unterstützt noch kein TypeScript 7), Vitest 5, ESLint 10. Unit-Tests laufen gegen eine echte, auf `ptMetro` eingekürzte Monitor-Antwort für Stephansplatz; `src/App.test.tsx` prüft Suche, Linienfilter, Favoriten und Statusanzeige. Der headless DOM-Render der laufenden App enthält Titel, Station, Abfahrtstafel, Datenstand und Footer.
 
-Zu Punkt 9.1: Die Tafel gruppiert nach Linie/Richtung und behält innerhalb der Gruppe die Reihenfolge der WL-Antwort; eine globale Sortierung ist weiterhin offen. Zu Punkt 9.2: Es wird zunächst kein Zeitfenster begrenzt. Die offenen Punkte sind als GitHub-Issues #1–#6 erfasst.
+Zu Punkt 9.1: Die Tafel gruppiert nach Linie/Richtung und behält innerhalb der Gruppe die Reihenfolge der WL-Antwort; eine globale Sortierung ist weiterhin offen. Zu Punkt 9.2: Es wird zunächst kein Zeitfenster begrenzt. Die offenen Punkte sind als GitHub-Issues #1–#6 erfasst; Issue #7 ergänzt Dark/Bright Mode, Issue #8 die Arbeitsweise.
+
+## 11. Arbeitsweise
+
+Für alle Mitarbeitenden gilt: Es wird ausschließlich auf Feature-Branches gearbeitet, nie direkt auf `main`. Branches folgen dem Muster `feature/<issue-nr>-<kurzname>` (Beispiel: `feature/7-dark-bright-mode`). Jede Änderung gelangt über einen Pull Request zurück nach `main`; `main` bleibt damit frei von Direkt-Commits.
