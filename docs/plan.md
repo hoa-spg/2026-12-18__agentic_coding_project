@@ -21,7 +21,7 @@ Lokale Browser-App (React): U-Bahn-Station wählen → nächste Züge mit Live-V
 | Störungsmeldungen | WL-Meldungen werden ungefiltert in der gelieferten Sprache angezeigt (kein `languageId`-Filter); die Sprachwahl betrifft nur die Oberfläche |
 | Favoriten | Kein Limit; unbegrenzt in `localStorage` (`ubahn-wien:favorites`), Favoriten werden in der Stationsliste oben einsortiert |
 | Dark Mode | Offen → Issue #7 (nicht Teil von Issue #4) |
-| Sortierung der Züge | Offen, bewusst später zu entscheiden (siehe Abschnitt 9) |
+| Sortierung der Züge | Global nach effektiver Abfahrtszeit: `realAt` (beste Live-Prognose), sonst `plannedAt`; ohne beide Zeitangaben zuletzt nach `countdown`, sonst stabile Ursprungsreihenfolge. Gruppen (Linie/Richtung) erscheinen nach ihrer frühesten Abfahrt, innerhalb der Gruppe gilt dieselbe Sortierung. `onStop` wird nur als Badge angezeigt und nicht vorgezogen; abgefahrene Züge bleiben bis zum nächsten Polling in der Zeitreihenfolge. |
 | Abfahrten-Limit | Höchstens 4 Abfahrten pro Linie/Richtung, direkt im Proxy nach Deduplizierung angewendet (`src/lib/limit.ts`) und in der Abfahrtstafel zusätzlich abgesichert; kein „Mehr anzeigen“, Abfahrten ohne `countdown` werden normal mitgezählt |
 
 ## 3. Datenquellen (am 2026-12-18 verifiziert)
@@ -53,6 +53,7 @@ Lokale Browser-App (React): U-Bahn-Station wählen → nächste Züge mit Live-V
 - Fehlt `timeReal` oder ist `realtimeSupported = false`: nur Planzeit zeigen, **keine** Bewertung.
 - Live-Quote (`src/lib/punctuality.ts`): Zähler = Abfahrten mit `status = pünktlich`; Nenner = alle bewerteten Abfahrten (`pünktlich`, `früh`, `spät`). `früh` und `spät` gelten als unpünktlich; `keine Echtzeit` wird nicht gezählt. Bei Nenner 0 wird „keine bewerteten Züge“ angezeigt. Die Quote betrifft nur die aktuell geladenen, deduplizierten Abfahrten der gewählten Station.
 - Deduplizierung nach `(line, towards, plannedAt)`; `type` muss `ptMetro` sein.
+- Sortierung (`src/lib/sort.ts`): effektive Abfahrtszeit ist `realAt`, ohne Echtzeit `plannedAt`; fehlen beide, wird zuletzt nach `countdown` sortiert (ohne `countdown` stabil ans Ende). Die Normalisierung sortiert vor der Begrenzung, die Abfahrtstafel zusätzlich vor der Gruppierung. Gruppen erscheinen nach ihrer frühesten Abfahrt; innerhalb der Gruppe gilt dieselbe Reihenfolge. `onStop` beeinflusst die Sortierung nicht (nur Badge), abgefahrene Züge werden nicht entfernt, sondern bis zum nächsten Polling in der Zeitreihenfolge belassen.
 - Meldungen: `{ title, text }` aus der WL-Antwort; ausgefallene Züge sind daraus nicht zuverlässig erkennbar (bekanntes Limit).
 
 ## 6. UI-Skizze
@@ -83,13 +84,13 @@ Meilensteine: M1 Datenpipeline · M2 Abfahrtstafel · M3 Störungen und Politur.
 
 ## 8. Verifikation
 
-- Unit-Tests für Verspätungsberechnung, Statusgrenzen, Deduplizierung und Live-Quote (gemischte Statuswerte, leere Menge).
+- Unit-Tests für Verspätungsberechnung, Statusgrenzen, Deduplizierung, Sortierung (Echtzeit, Planzeit, fehlende Echtzeit, `onStop`, echte WL-Fixture) und Live-Quote (gemischte Statuswerte, leere Menge).
 - `npm run lint`, `npm run typecheck`, `npm run build`, `npm test` (sobald vorhanden).
 - Manueller Abgleich der angezeigten Zeiten mit der WL-Monitor-Antwort für Stephansplatz (`diva=60201320`) → Issue #6.
 
 ## 9. Offene Punkte
 
-1. **Sortierung/Zeitbasis:** nach `timeReal`, `timePlanned` oder `countdown`; Umgang mit `onStop` → Issue #2.
+1. Erledigt (Issue #2): Sortierung global nach effektiver Abfahrtszeit (`realAt`, sonst `plannedAt`; ohne Zeitangabe zuletzt nach `countdown`), umgesetzt in `src/lib/sort.ts` inklusive Unit-Tests. `onStop` bleibt reines Badge; abgefahrene Züge bleiben bis zum nächsten Polling in der Zeitreihenfolge.
 2. Erledigt (Issue #3): Höchstens 4 Abfahrten pro Linie/Richtung, im Proxy begrenzt (`src/lib/limit.ts`), kein Zeitfenster und kein „Mehr anzeigen“.
 3. Erledigt (Issue #4): Sprache (Deutsch/Englisch automatisch nach Browsersprache, manuell umschaltbar) und Favoriten-Limit (bewusst kein Limit) sind in Abschnitt 2 entschieden. Dark/Bright Mode → Issue #7.
 4. Soll ein live abgeleiteter Indikator „pünktlich von N bewerteten Zügen“ ergänzt werden? → Issue #5.
@@ -98,7 +99,7 @@ Meilensteine: M1 Datenpipeline · M2 Abfahrtstafel · M3 Störungen und Politur.
 
 Grundgerüst, Datenpipeline und UI sind angelegt: React 19.3.1, Vite 8, TanStack Query 5, TypeScript 6 (typescript-eslint 8 unterstützt noch kein TypeScript 7), Vitest 5, ESLint 10. Unit-Tests laufen gegen eine echte, auf `ptMetro` eingekürzte Monitor-Antwort für Stephansplatz; `src/App.test.tsx` prüft Suche, Linienfilter, Favoriten und Statusanzeige. Der headless DOM-Render der laufenden App enthält Titel, Station, Abfahrtstafel, Datenstand und Footer.
 
-Zu Punkt 9.1: Die Tafel gruppiert nach Linie/Richtung und behält innerhalb der Gruppe die Reihenfolge der WL-Antwort; eine globale Sortierung ist weiterhin offen. Zu Punkt 9.2 (Issue #3, umgesetzt): Die Abfahrtstafel zeigt höchstens 4 Abfahrten pro Linie/Richtung. Die Grenze liegt als pure Funktion in `src/lib/limit.ts`, wird im Proxy nach Normalisierung und Deduplizierung angewendet (weniger Daten über die Leitung) und ist per Unit-Test abgedeckt. Ein Zeitfenster und ein „Mehr anzeigen“ gibt es bewusst nicht; Abfahrten ohne `countdown` werden regulär mitgezählt. Die Live-Quote bezieht sich damit auf die tatsächlich geladenen, begrenzten Abfahrten. Issue #5 ist umgesetzt: `src/lib/punctuality.ts` berechnet die Live-Quote, die Kopfzeile der Abfahrtstafel zeigt sie im Klartext, Unit-Tests decken gemischte Statuswerte und die leere Menge ab, und `README.md` weist auf den reinen Live-Charakter hin. Die übrigen offenen Punkte sind als GitHub-Issues #1–#4 und #6 erfasst; Issue #7 ergänzt Dark/Bright Mode, Issue #8 die Arbeitsweise.
+Zu Punkt 9.1 (Issue #2, umgesetzt): Die Abfahrten werden in `src/lib/sort.ts` global nach effektiver Abfahrtszeit sortiert (`realAt`, sonst `plannedAt`; ohne Zeitangabe zuletzt nach `countdown`). Die Normalisierung sortiert vor der Begrenzung, die Tafel zusätzlich vor der Gruppierung; Gruppen erscheinen nach ihrer frühesten Abfahrt. `onStop` wird nur als Badge angezeigt, abgefahrene Züge bleiben bis zum nächsten Polling in der Zeitreihenfolge. Zu Punkt 9.2 (Issue #3, umgesetzt): Die Abfahrtstafel zeigt höchstens 4 Abfahrten pro Linie/Richtung. Die Grenze liegt als pure Funktion in `src/lib/limit.ts`, wird im Proxy nach Normalisierung und Deduplizierung angewendet (weniger Daten über die Leitung) und ist per Unit-Test abgedeckt. Ein Zeitfenster und ein „Mehr anzeigen“ gibt es bewusst nicht; Abfahrten ohne `countdown` werden regulär mitgezählt. Die Live-Quote bezieht sich damit auf die tatsächlich geladenen, begrenzten Abfahrten. Issue #5 ist umgesetzt: `src/lib/punctuality.ts` berechnet die Live-Quote, die Kopfzeile der Abfahrtstafel zeigt sie im Klartext, Unit-Tests decken gemischte Statuswerte und die leere Menge ab, und `README.md` weist auf den reinen Live-Charakter hin. Die übrigen offenen Punkte sind als GitHub-Issues #1–#4 und #6 erfasst; Issue #7 ergänzt Dark/Bright Mode, Issue #8 die Arbeitsweise.
 
 Zu Issue #4 (umgesetzt): Die Oberfläche liegt auf Deutsch und Englisch vor (`src/lib/i18n.ts`). Ohne gespeicherte Auswahl entscheidet die primäre Browsersprache (`de*` → Deutsch, sonst Englisch, ohne Browsersprache Deutsch); der Umschalter im Header speichert die Wahl in `localStorage`. Statuscodes im Datenmodell sind sprachneutral (`onTime`, `early`, `late`, `noRealtime`), die Anzeige übersetzt sie. WL-Störungsmeldungen bleiben unverändert in der gelieferten Sprache. Favoriten haben bewusst kein Limit.
 
