@@ -1,6 +1,7 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import type { Plugin } from 'vite';
 import stationsJson from '../src/data/stations.json' with { type: 'json' };
+import { limitDepartures } from '../src/lib/limit.ts';
 import { normalizeDepartures, normalizeMessages } from '../src/lib/normalize.ts';
 import type { DeparturesResponse, Station, WlResponse } from '../src/lib/types.ts';
 
@@ -40,7 +41,7 @@ async function fetchStation(station: Station): Promise<DeparturesResponse> {
 
   return {
     station,
-    departures: normalizeDepartures(body.data.monitors),
+    departures: limitDepartures(normalizeDepartures(body.data.monitors)),
     messages: normalizeMessages(body.data, station),
     updatedAt: new Date().toISOString(),
   };
