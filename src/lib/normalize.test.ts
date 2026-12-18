@@ -6,6 +6,8 @@ import type { Station, WlData, WlMonitor } from './types';
 const stephansplatz: Station = {
   diva: '60201320',
   name: 'Stephansplatz',
+  lat: 48.208134,
+  lon: 16.371634,
   lines: ['U1', 'U3'],
   rbls: [4111, 4118, 4906, 4911],
 };
