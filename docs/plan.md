@@ -13,9 +13,16 @@ Lokale Browser-App (React): U-Bahn-Station wählen → nächste Züge mit Live-V
 | Live-Datenquelle | Eigener lokaler Proxy vor der Wiener-Linien-OGD-API (`/ogd_realtime/monitor`) |
 | Pünktlichkeit | Nur live bewerten; `pünktlich` = Verspätung −60 s bis +180 s (ÖffiGo-Definition als Regel, ohne ÖffiGo-Daten zu nutzen) |
 | Stationsumfang | U1–U4 und U6, Suche nach Name und Linie |
+| Live-Pünktlichkeitsquote | Global pro gewählter Station über die gerade geladenen Abfahrten; kein Zeitfenster, keine Historie, keine Aufteilung nach Linie/Richtung |
+| Stationsumfang | Alle U1–U6, Suche nach Name und Linie |
 | Störungen | Ja, WL-Meldungen (`stoerunglang`, `stoerungkurz`) |
 | Betrieb | Nur lokal (`npm run dev`), kein Deployment |
+| Sprache | Deutsch und Englisch; automatisch aus der Browsersprache (`de*` → Deutsch, sonst Englisch), im Header manuell umschaltbar. Auswahl in `localStorage` (`ubahn-wien:language`), `<html lang>` und Seitentitel folgen der Sprache. |
+| Störungsmeldungen | WL-Meldungen werden ungefiltert in der gelieferten Sprache angezeigt (kein `languageId`-Filter); die Sprachwahl betrifft nur die Oberfläche |
+| Favoriten | Kein Limit; unbegrenzt in `localStorage` (`ubahn-wien:favorites`), Favoriten werden in der Stationsliste oben einsortiert |
+| Dark Mode | Offen → Issue #7 (nicht Teil von Issue #4) |
 | Sortierung der Züge | Offen, bewusst später zu entscheiden (siehe Abschnitt 9) |
+| Abfahrten-Limit | Höchstens 4 Abfahrten pro Linie/Richtung, direkt im Proxy nach Deduplizierung angewendet (`src/lib/limit.ts`) und in der Abfahrtstafel zusätzlich abgesichert; kein „Mehr anzeigen“, Abfahrten ohne `countdown` werden normal mitgezählt |
 
 ## 3. Datenquellen (am 2026-12-18 verifiziert)
 
@@ -44,6 +51,7 @@ Lokale Browser-App (React): U-Bahn-Station wählen → nächste Züge mit Live-V
 - `delaySec = timeReal − timePlanned`.
 - Status: `pünktlich` (−60 … +180 s), `früh` (< −60 s), `spät` (> 180 s), `keine Echtzeit`.
 - Fehlt `timeReal` oder ist `realtimeSupported = false`: nur Planzeit zeigen, **keine** Bewertung.
+- Live-Quote (`src/lib/punctuality.ts`): Zähler = Abfahrten mit `status = pünktlich`; Nenner = alle bewerteten Abfahrten (`pünktlich`, `früh`, `spät`). `früh` und `spät` gelten als unpünktlich; `keine Echtzeit` wird nicht gezählt. Bei Nenner 0 wird „keine bewerteten Züge“ angezeigt. Die Quote betrifft nur die aktuell geladenen, deduplizierten Abfahrten der gewählten Station.
 - Deduplizierung nach `(line, towards, plannedAt)`; `type` muss `ptMetro` sein.
 - Meldungen: `{ title, text }` aus der WL-Antwort; ausgefallene Züge sind daraus nicht zuverlässig erkennbar (bekanntes Limit).
 
@@ -51,6 +59,7 @@ Lokale Browser-App (React): U-Bahn-Station wählen → nächste Züge mit Live-V
 
 - Stationssuche mit Linienfilter für U1–U4 und U6; Favoriten in `localStorage`.
 - Abfahrtstafel gruppiert nach Linie/Richtung: Ziel, Planzeit, Istzeit, Countdown, Verspätungs-Badge mit Klartext (`+2 min`, `pünktlich`, `spät`, `keine Echtzeit`), Herkunft der Zeit.
+- Kopfzeile der Abfahrtstafel mit Klartext-Quote „Live: X von N pünktlich · nur Live-Daten, keine Historie“ (keine Farbe als alleiniger Indikator).
 - Störungsblock pro Station; Datenstand „aktualisiert vor X s“.
 - Lade-, Fehler- und Leerzustände; mobile-first; Tastatur und Screenreader; Ampelfarben nie ohne Textbegleitung.
 - Footer/Info-Seite: „Datenquelle: Stadt Wien – data.wien.gv.at (CC BY 4.0)“.
@@ -74,22 +83,24 @@ Meilensteine: M1 Datenpipeline · M2 Abfahrtstafel · M3 Störungen und Politur.
 
 ## 8. Verifikation
 
-- Unit-Tests für Verspätungsberechnung, Statusgrenzen und Deduplizierung.
+- Unit-Tests für Verspätungsberechnung, Statusgrenzen, Deduplizierung und Live-Quote (gemischte Statuswerte, leere Menge).
 - `npm run lint`, `npm run typecheck`, `npm run build`, `npm test` (sobald vorhanden).
 - Manueller Abgleich der angezeigten Zeiten mit der WL-Monitor-Antwort für Stephansplatz (`diva=60201320`) → Issue #6.
 
 ## 9. Offene Punkte
 
 1. **Sortierung/Zeitbasis:** nach `timeReal`, `timePlanned` oder `countdown`; Umgang mit `onStop` → Issue #2.
-2. Zeitfenster bzw. Anzahl der angezeigten Abfahrten (WL liefert bis zu 70 min) → Issue #3.
-3. Sprache(n), Dark Mode, Favoriten-Limit → Issue #4.
+2. Erledigt (Issue #3): Höchstens 4 Abfahrten pro Linie/Richtung, im Proxy begrenzt (`src/lib/limit.ts`), kein Zeitfenster und kein „Mehr anzeigen“.
+3. Erledigt (Issue #4): Sprache (Deutsch/Englisch automatisch nach Browsersprache, manuell umschaltbar) und Favoriten-Limit (bewusst kein Limit) sind in Abschnitt 2 entschieden. Dark/Bright Mode → Issue #7.
 4. Soll ein live abgeleiteter Indikator „pünktlich von N bewerteten Zügen“ ergänzt werden? → Issue #5.
 
 ## 10. Umsetzungsstand (2026-12-18)
 
 Grundgerüst, Datenpipeline und UI sind angelegt: React 19.3.1, Vite 8, TanStack Query 5, TypeScript 6 (typescript-eslint 8 unterstützt noch kein TypeScript 7), Vitest 5, ESLint 10. Unit-Tests laufen gegen eine echte, auf `ptMetro` eingekürzte Monitor-Antwort für Stephansplatz; `src/App.test.tsx` prüft Suche, Linienfilter, Favoriten und Statusanzeige. Der headless DOM-Render der laufenden App enthält Titel, Station, Abfahrtstafel, Datenstand und Footer.
 
-Zu Punkt 9.1: Die Tafel gruppiert nach Linie/Richtung und behält innerhalb der Gruppe die Reihenfolge der WL-Antwort; eine globale Sortierung ist weiterhin offen. Zu Punkt 9.2: Es wird zunächst kein Zeitfenster begrenzt. Die offenen Punkte sind als GitHub-Issues #1–#6 erfasst; Issue #7 ergänzt Dark/Bright Mode, Issue #8 die Arbeitsweise.
+Zu Punkt 9.1: Die Tafel gruppiert nach Linie/Richtung und behält innerhalb der Gruppe die Reihenfolge der WL-Antwort; eine globale Sortierung ist weiterhin offen. Zu Punkt 9.2 (Issue #3, umgesetzt): Die Abfahrtstafel zeigt höchstens 4 Abfahrten pro Linie/Richtung. Die Grenze liegt als pure Funktion in `src/lib/limit.ts`, wird im Proxy nach Normalisierung und Deduplizierung angewendet (weniger Daten über die Leitung) und ist per Unit-Test abgedeckt. Ein Zeitfenster und ein „Mehr anzeigen“ gibt es bewusst nicht; Abfahrten ohne `countdown` werden regulär mitgezählt. Die Live-Quote bezieht sich damit auf die tatsächlich geladenen, begrenzten Abfahrten. Issue #5 ist umgesetzt: `src/lib/punctuality.ts` berechnet die Live-Quote, die Kopfzeile der Abfahrtstafel zeigt sie im Klartext, Unit-Tests decken gemischte Statuswerte und die leere Menge ab, und `README.md` weist auf den reinen Live-Charakter hin. Die übrigen offenen Punkte sind als GitHub-Issues #1–#4 und #6 erfasst; Issue #7 ergänzt Dark/Bright Mode, Issue #8 die Arbeitsweise.
+
+Zu Issue #4 (umgesetzt): Die Oberfläche liegt auf Deutsch und Englisch vor (`src/lib/i18n.ts`). Ohne gespeicherte Auswahl entscheidet die primäre Browsersprache (`de*` → Deutsch, sonst Englisch, ohne Browsersprache Deutsch); der Umschalter im Header speichert die Wahl in `localStorage`. Statuscodes im Datenmodell sind sprachneutral (`onTime`, `early`, `late`, `noRealtime`), die Anzeige übersetzt sie. WL-Störungsmeldungen bleiben unverändert in der gelieferten Sprache. Favoriten haben bewusst kein Limit.
 
 ## 11. Arbeitsweise
 

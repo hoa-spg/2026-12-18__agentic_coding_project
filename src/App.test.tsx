@@ -21,7 +21,7 @@ const payload: DeparturesResponse = {
       realAt: new Date(now + 120_000).toISOString(),
       countdown: 1,
       delaySec: 120,
-      status: 'pünktlich',
+      status: 'onTime',
       onStop: false,
     },
     {
@@ -33,11 +33,18 @@ const payload: DeparturesResponse = {
       realAt: null,
       countdown: 5,
       delaySec: null,
-      status: 'keine Echtzeit',
+      status: 'noRealtime',
       onStop: false,
     },
   ],
 };
+
+function setBrowserLanguages(values: string[]): void {
+  Object.defineProperty(window.navigator, 'languages', {
+    value: values,
+    configurable: true,
+  });
+}
 
 function renderApp() {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
@@ -50,6 +57,8 @@ function renderApp() {
 
 beforeEach(() => {
   localStorage.clear();
+  setBrowserLanguages(['de-AT', 'de']);
+  document.documentElement.lang = 'de';
   vi.stubGlobal(
     'fetch',
     vi.fn(async () => ({ ok: true, json: async () => payload })),
@@ -68,6 +77,9 @@ describe('App', () => {
     expect(await screen.findByText('Richtung Leopoldau')).toBeTruthy();
     expect(screen.getByText('Richtung Ottakring')).toBeTruthy();
     expect(screen.getByText('pünktlich')).toBeTruthy();
+    expect(
+      screen.getByText('Live: 1 von 1 pünktlich · nur Live-Daten, keine Historie'),
+    ).toBeTruthy();
     expect(screen.getAllByText('keine Echtzeit').length).toBeGreaterThan(0);
     expect(screen.getByText('U1 gestört')).toBeTruthy();
     expect(screen.getByText(/Aktualisiert vor/)).toBeTruthy();
@@ -137,5 +149,50 @@ describe('App', () => {
     fireEvent.change(search, { target: { value: 'xyz' } });
     expect(screen.getByText('Keine passende Station gefunden.')).toBeTruthy();
     expect(screen.getByRole('heading', { name: 'Siebenhirten' })).toBeTruthy();
+  it('legt kein Favoriten-Limit fest', () => {
+    const seeded = stations.slice(0, 20);
+    const extra = stations[20];
+    localStorage.setItem(
+      'ubahn-wien:favorites',
+      JSON.stringify(seeded.map((station) => station.diva)),
+    );
+
+    renderApp();
+    fireEvent.click(screen.getByRole('button', { name: `Als Favorit merken: ${extra.name}` }));
+
+    const saved = JSON.parse(localStorage.getItem('ubahn-wien:favorites') ?? '[]') as string[];
+    expect(saved).toHaveLength(21);
+    expect(saved).toContain(extra.diva);
+    expect(screen.getByRole('button', { name: `Favorit entfernen: ${extra.name}` })).toBeTruthy();
+  });
+
+  it('zeigt die UI automatisch auf Englisch bei englischer Browsersprache', async () => {
+    setBrowserLanguages(['en-US', 'en']);
+    renderApp();
+
+    expect(await screen.findByText('Towards Leopoldau')).toBeTruthy();
+    expect(screen.getByText('Next trains')).toBeTruthy();
+    expect(screen.getByText('on time')).toBeTruthy();
+    expect(screen.getByText('Disruptions')).toBeTruthy();
+    expect(document.documentElement.lang).toBe('en');
+    expect(document.title).toBe('Vienna U-Bahn: Punctuality');
+  });
+
+  it('lässt die Sprache manuell umschalten und behält sie über einen Reload', async () => {
+    setBrowserLanguages(['en-US', 'en']);
+    const view = renderApp();
+
+    expect(await screen.findByText('Towards Leopoldau')).toBeTruthy();
+    fireEvent.change(screen.getByLabelText('Language'), { target: { value: 'de' } });
+
+    expect(await screen.findByText('Richtung Leopoldau')).toBeTruthy();
+    expect(document.documentElement.lang).toBe('de');
+    expect(document.title).toBe('U-Bahn Wien: Pünktlichkeit');
+    expect(localStorage.getItem('ubahn-wien:language')).toBe('de');
+
+    view.unmount();
+    renderApp();
+    expect(await screen.findByText('Richtung Leopoldau')).toBeTruthy();
+    expect(screen.queryByText('Next trains')).toBeNull();
   });
 });

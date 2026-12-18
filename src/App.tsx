@@ -5,6 +5,7 @@ import { Disruptions } from './components/Disruptions';
 import { StationSearch } from './components/StationSearch';
 import { getDepartures } from './lib/api';
 import { loadFavorites, saveFavorites } from './lib/favorites';
+import { detectLocale, isLocale, LANGUAGE_KEY, t, type Locale } from './lib/i18n';
 import { defaultStation, findStations, lines, stations } from './lib/stations';
 import type { Station } from './lib/types';
 
@@ -25,6 +26,7 @@ export default function App() {
   const [query, setQuery] = useState('');
   const [line, setLine] = useState<string | null>(null);
   const [favorites, setFavorites] = useState<string[]>(loadFavorites);
+  const [locale, setLocale] = useState<Locale>(() => detectLocale());
   const [now, setNow] = useState(() => Date.now());
 
   useEffect(() => {
@@ -38,6 +40,16 @@ export default function App() {
   useEffect(() => {
     saveFavorites(favorites);
   }, [favorites]);
+
+  useEffect(() => {
+    document.documentElement.lang = locale;
+    document.title = t(locale, 'appTitle');
+    try {
+      localStorage.setItem(LANGUAGE_KEY, locale);
+    } catch {
+      return;
+    }
+  }, [locale]);
 
   useEffect(() => {
     const timer = window.setInterval(() => setNow(Date.now()), 5_000);
@@ -74,10 +86,22 @@ export default function App() {
   return (
     <div className="app">
       <header className="app-header">
-        <h1>U-Bahn Wien: Pünktlichkeit</h1>
-        <p>
-          Nächste Züge mit Live-Verspätung. Pünktlich bedeutet eine Verspätung von −60 s bis +180 s.
-        </p>
+        <div className="app-header-row">
+          <h1>{t(locale, 'appTitle')}</h1>
+          <label className="language-select">
+            <span>{t(locale, 'languageLabel')}</span>
+            <select
+              value={locale}
+              onChange={(event) => {
+                if (isLocale(event.target.value)) setLocale(event.target.value);
+              }}
+            >
+              <option value="de">Deutsch</option>
+              <option value="en">English</option>
+            </select>
+          </label>
+        </div>
+        <p>{t(locale, 'appSubtitle')}</p>
       </header>
 
       <main>
@@ -92,6 +116,7 @@ export default function App() {
           favorites={favorites}
           onSelect={setSelectedDiva}
           onToggleFavorite={toggleFavorite}
+          locale={locale}
         />
 
         <section className="panel selected" aria-labelledby="selected-heading">
@@ -107,35 +132,38 @@ export default function App() {
 
         <div className="board-actions">
           <button type="button" onClick={() => void refetch()} disabled={isFetching}>
-            Aktualisieren
+            {t(locale, 'refresh')}
           </button>
-          {isFetching && <span role="status">Lade neue Daten …</span>}
+          {isFetching && <span role="status">{t(locale, 'refreshing')}</span>}
         </div>
 
         {isPending ? (
           <p className="panel state" role="status">
-            Lade Abfahrten …
+            {t(locale, 'loadingDepartures')}
           </p>
         ) : isError ? (
           <div className="panel state error" role="alert">
-            <p>{error instanceof Error ? error.message : 'Daten konnten nicht geladen werden.'}</p>
+            <p>{t(locale, 'loadError')}</p>
+            {error instanceof Error && <p className="error-detail">{error.message}</p>}
             <button type="button" onClick={() => void refetch()}>
-              Erneut versuchen
+              {t(locale, 'retry')}
             </button>
           </div>
         ) : data ? (
           <>
-            <DepartureBoard departures={data.departures} updatedAt={data.updatedAt} now={now} />
-            <Disruptions messages={data.messages} />
+            <DepartureBoard
+              departures={data.departures}
+              updatedAt={data.updatedAt}
+              now={now}
+              locale={locale}
+            />
+            <Disruptions messages={data.messages} locale={locale} />
           </>
         ) : null}
       </main>
 
       <footer className="app-footer">
-        <p>
-          Datenquelle: Stadt Wien – data.wien.gv.at (CC BY 4.0), Wiener Linien OGD Realtime.
-          Pünktlichkeitsregel nach ÖffiGo, ohne deren Daten zu verwenden.
-        </p>
+        <p>{t(locale, 'footer')}</p>
       </footer>
     </div>
   );

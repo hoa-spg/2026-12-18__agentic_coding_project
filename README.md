@@ -33,9 +33,11 @@ Erst beim Öffnen der Karte lädt der Browser den Hintergrund von [OpenStreetMap
 - `src/data/stations.json`: statischer Katalog mit `diva`, `name`, `lat`, `lon`, `lines`, `rbls` (98 Stationen).
 - `server/departures.ts`: Vite-Middleware, ein WL-Request pro Station mit allen RBLs, 25-s-Cache, Fehlerzustände.
 - `src/lib/normalize.ts`: Filter auf `ptMetro`, Deduplizierung, Verspätung und Statuslogik.
-- `src/App.tsx` und `src/components/`: Suche, Linienfilter, Favoriten, Abfahrtstafel, Störungen.
+- `src/lib/limit.ts`: begrenzt die Abfahrten auf höchstens 4 pro Linie/Richtung (im Proxy angewendet).
+- `src/lib/i18n.ts`: Oberflächentexte auf Deutsch und Englisch; Sprache folgt der Browsersprache und ist im Header umschaltbar.
+- `src/App.tsx` und `src/components/`: Suche, Linienfilter, Favoriten (ohne Limit), Abfahrtstafel, Störungen.
 
-Pünktlich ist eine Verspätung von −60 s bis +180 s. Ohne `timeReal` oder mit `realtimeSupported = false` wird nur die Planzeit angezeigt.
+Pünktlich ist eine Verspätung von −60 s bis +180 s. Ohne `timeReal` oder mit `realtimeSupported = false` wird nur die Planzeit angezeigt. Pro Linie/Richtung werden höchstens 4 Abfahrten angezeigt; die Begrenzung erfolgt bereits im Proxy.
 
 ## Datenquellen
 
@@ -44,6 +46,8 @@ Pünktlich ist eine Verspätung von −60 s bis +180 s. Ohne `timeReal` oder mit
 - Die offiziellen Daten enthalten U1–U4 und U6, aber keine U5.
 
 Die Pünktlichkeitsregel folgt der ÖffiGo-Definition; ÖffiGo-Daten werden nicht verwendet.
+
+Zusätzlich zeigt die Kopfzeile der Abfahrtstafel die Live-Quote der aktuell geladenen Abfahrten („Live: X von N pünktlich · nur Live-Daten, keine Historie“). `früh` und `spät` zählen als unpünktlich, Abfahrten ohne Echtzeit bleiben außen vor. Es werden ausschließlich die gerade geladenen Live-Daten zusammengefasst, keine Historie.
 
 ## Mitarbeit
 
