@@ -22,6 +22,8 @@ Die App läuft unter der von Vite ausgegebenen lokalen Adresse (standardmäßig 
 | `npm test` | Unit-Tests mit Vitest |
 | `npm run generate:stations` | Stationskatalog neu aus den OGD-CSVs erzeugen |
 
+Der manuelle [Zeitenabgleich für Stephansplatz (Issue #6)](docs/zeitenabgleich-stephansplatz.md) dokumentiert den Vergleich von WL-Rohantwort, Proxy und UI mit Desktop-/Mobil-Screenshots sowie einen offenen Beschriftungsbefund.
+
 ## Aufbau
 
 - `src/data/stations.json`: statischer Katalog mit `diva`, `name`, `lines`, `rbls` (98 Stationen).
