@@ -1,0 +1,86 @@
+# Planungsdokument – „U-Bahn Wien: Pünktlichkeit“
+
+Stand: 2026-12-18
+
+## 1. Ziel
+
+Lokale Browser-App (React): U-Bahn-Station wählen → nächste Züge mit Live-Verspätung und Pünktlichkeitsbewertung sehen. Kein Login, keine historische Statistik, kein öffentliches Hosting.
+
+## 2. Getroffene Entscheidungen
+
+| Punkt | Entscheidung |
+| --- | --- |
+| Live-Datenquelle | Eigener lokaler Proxy vor der Wiener-Linien-OGD-API (`/ogd_realtime/monitor`) |
+| Pünktlichkeit | Nur live bewerten; `pünktlich` = Verspätung −60 s bis +180 s (ÖffiGo-Definition als Regel, ohne ÖffiGo-Daten zu nutzen) |
+| Stationsumfang | Alle U1–U6, Suche nach Name und Linie |
+| Störungen | Ja, WL-Meldungen (`stoerunglang`, `stoerungkurz`) |
+| Betrieb | Nur lokal (`npm run dev`), kein Deployment |
+| Sortierung der Züge | Offen, bewusst später zu entscheiden (siehe Abschnitt 9) |
+
+## 3. Datenquellen (am 2026-12-18 verifiziert)
+
+- **Wiener Linien OGD Realtime:** `GET https://www.wienerlinien.at/ogd_realtime/monitor?stopId=4111`
+  - Felder: `timePlanned`, `timeReal`, `countdown`, `realtimeSupported`, `towards`, `platform`, `onStop`, `type`.
+  - `stopId` ist die RBL eines Bahnsteigs pro Richtung; wiederholter Parameter für ganze Station; alternativ `diva`/`aArea`.
+  - Kein API-Key nötig. Fair Use: Abfragen nur für sichtbare Station, Intervall nicht unter 20–30 s.
+  - Antwort hat **keinen** `Access-Control-Allow-Origin`-Header → direkte Browser-Anfrage nicht möglich, daher Proxy.
+  - Dokumentation: <https://www.wienerlinien.at/ogd_realtime/doku/ogd/wienerlinien-echtzeitdaten-dokumentation.pdf>
+- **Stationskatalog:** `https://data.wien.gv.at/csv/wienerlinien-ogd-haltestellen.csv` (DIVA-Nummer, Name, Koordinaten), `wienerlinien-ogd-steige.csv` (RBL_NUMMER je Haltestelle) und `wienerlinien-ogd-linien.csv` (U-Linien, `VERKEHRSMITTEL = ptMetro`). CC BY 4.0. Die OGD-Daten enthalten U1–U4 und U6, aber keine U5.
+- **GTFS-Fahrplandaten:** `https://wienerlinien.at/ogd_realtime/doku/ogd/gtfs/gtfs.zip` (Planzeiten, Strecken). CC BY 4.0.
+- **Nicht verwendet:** ÖffiGo-API. Deren 30-Tage-Pünktlichkeit würde CC BY-NC 4.0 und zusätzliche Namensnennung erfordern und passt nicht zum „nur live“-Scope.
+
+## 4. Architektur
+
+- **Frontend:** Vite + React + TypeScript; TanStack Query für Polling, Cache und Fehlerzustände.
+- **Lokaler Proxy:** Vite-Middleware (`configureServer`) unter `/api/departures?diva=…`; nutzt das eingebaute Node-`fetch`. Ein einziger Upstream-Request pro Station mit allen RBLs, Cache 25 s, 10-s-Timeout, Merge, Filter auf `ptMetro`, Deduplizierung. Meldungen werden auf RBLs/Linien der Station gefiltert.
+- **Stationskatalog:** statisch aus den drei OGD-CSVs generiert: `{ diva, name, lines, rbls }`; keine CSV zur Laufzeit. Ergebnis: 98 U-Bahn-Stationen.
+- **Beispiel-Request:** `monitor?stopId=4111&stopId=…&activateTrafficInfo=stoerunglang&activateTrafficInfo=stoerungkurz`
+- **Datenfluss:** Browser → `/api/departures?diva=…` → WL-API → Normalisierung → JSON.
+
+## 5. Datenmodell und Bewertungsregeln
+
+`Departure { line, towards, platform, plannedAt, realAt, countdown, delaySec, status, onStop }`
+
+- `delaySec = timeReal − timePlanned`.
+- Status: `pünktlich` (−60 … +180 s), `früh` (< −60 s), `spät` (> 180 s), `keine Echtzeit`.
+- Fehlt `timeReal` oder ist `realtimeSupported = false`: nur Planzeit zeigen, **keine** Bewertung.
+- Deduplizierung nach `(line, towards, plannedAt)`; `type` muss `ptMetro` sein.
+- Meldungen: `{ title, text }` aus der WL-Antwort; ausgefallene Züge sind daraus nicht zuverlässig erkennbar (bekanntes Limit).
+
+## 6. UI-Skizze
+
+- Stationssuche mit Linienfilter U1–U6; Favoriten in `localStorage`.
+- Abfahrtstafel gruppiert nach Linie/Richtung: Ziel, Planzeit, Istzeit, Countdown, Verspätungs-Badge mit Klartext (`+2 min`, `pünktlich`, `spät`, `keine Echtzeit`), Herkunft der Zeit.
+- Störungsblock pro Station; Datenstand „aktualisiert vor X s“.
+- Lade-, Fehler- und Leerzustände; mobile-first; Tastatur und Screenreader; Ampelfarben nie ohne Textbegleitung.
+- Footer/Info-Seite: „Datenquelle: Stadt Wien – data.wien.gv.at (CC BY 4.0)“.
+
+## 7. Umsetzungsschritte
+
+1. Stationskatalog aus den WL-OGD-CSVs generieren (`npm run generate:stations`).
+2. Lokalen Proxy mit Cache, Merge, Filter und Deduplizierung bauen.
+3. React/Vite/TS-Grundgerüst mit TanStack Query; Adapter und Statuslogik mit Unit-Tests gegen eine echte WL-Fixture.
+4. Abfahrtstafel, Stationssuche, Störungsblock, Zustände und A11y.
+5. `lint`, `typecheck`, `build` und Tests; README mit Startbefehlen.
+
+Meilensteine: M1 Datenpipeline · M2 Abfahrtstafel · M3 Störungen und Politur.
+
+## 8. Verifikation
+
+- Unit-Tests für Verspätungsberechnung, Statusgrenzen und Deduplizierung.
+- `npm run lint`, `npm run typecheck`, `npm run build`, `npm test` (sobald vorhanden).
+- Manueller Abgleich der angezeigten Zeiten mit der WL-Monitor-Antwort für Stephansplatz (`diva=60201320`) → Issue #6.
+
+## 9. Offene Punkte
+
+1. **Sortierung/Zeitbasis:** nach `timeReal`, `timePlanned` oder `countdown`; Umgang mit `onStop` → Issue #2.
+2. Zeitfenster bzw. Anzahl der angezeigten Abfahrten (WL liefert bis zu 70 min) → Issue #3.
+3. Sprache(n), Dark Mode, Favoriten-Limit → Issue #4.
+4. Soll ein live abgeleiteter Indikator „pünktlich von N bewerteten Zügen“ ergänzt werden? → Issue #5.
+5. Stationen zusätzlich auf einer Karte → Issue #1.
+
+## 10. Umsetzungsstand (2026-12-18)
+
+Grundgerüst, Datenpipeline und UI sind angelegt: React 19.3.1, Vite 8, TanStack Query 5, TypeScript 6 (typescript-eslint 8 unterstützt noch kein TypeScript 7), Vitest 5, ESLint 10. Unit-Tests laufen gegen eine echte, auf `ptMetro` eingekürzte Monitor-Antwort für Stephansplatz; `src/App.test.tsx` prüft Suche, Linienfilter, Favoriten und Statusanzeige. Der headless DOM-Render der laufenden App enthält Titel, Station, Abfahrtstafel, Datenstand und Footer.
+
+Zu Punkt 9.1: Die Tafel gruppiert nach Linie/Richtung und behält innerhalb der Gruppe die Reihenfolge der WL-Antwort; eine globale Sortierung ist weiterhin offen. Zu Punkt 9.2: Es wird zunächst kein Zeitfenster begrenzt. Die offenen Punkte sind als GitHub-Issues #1–#6 erfasst.

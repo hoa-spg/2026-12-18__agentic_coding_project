@@ -1,0 +1,1112 @@
+[
+  {
+    "diva": "60201858",
+    "name": "Aderklaaer Straße",
+    "lines": [
+      "U1"
+    ],
+    "rbls": [
+      4183,
+      4188
+    ]
+  },
+  {
+    "diva": "60200014",
+    "name": "Alaudagasse",
+    "lines": [
+      "U1"
+    ],
+    "rbls": [
+      4131,
+      4136
+    ]
+  },
+  {
+    "diva": "60200027",
+    "name": "Alser Straße",
+    "lines": [
+      "U6"
+    ],
+    "rbls": [
+      4606,
+      4623
+    ]
+  },
+  {
+    "diva": "60200031",
+    "name": "Alte Donau",
+    "lines": [
+      "U1"
+    ],
+    "rbls": [
+      4104,
+      4125
+    ]
+  },
+  {
+    "diva": "60201499",
+    "name": "Alterlaa",
+    "lines": [
+      "U6"
+    ],
+    "rbls": [
+      4631,
+      4638
+    ]
+  },
+  {
+    "diva": "60200033",
+    "name": "Altes Landgut",
+    "lines": [
+      "U1"
+    ],
+    "rbls": [
+      4130,
+      4137
+    ]
+  },
+  {
+    "diva": "60200048",
+    "name": "Am Schöpfwerk",
+    "lines": [
+      "U6"
+    ],
+    "rbls": [
+      4630,
+      4639
+    ]
+  },
+  {
+    "diva": "60200910",
+    "name": "Aspern Nord",
+    "lines": [
+      "U2"
+    ],
+    "rbls": [
+      4275,
+      4278
+    ]
+  },
+  {
+    "diva": "60200299",
+    "name": "Aspernstraße",
+    "lines": [
+      "U2"
+    ],
+    "rbls": [
+      4251,
+      4272
+    ]
+  },
+  {
+    "diva": "60200161",
+    "name": "Braunschweiggasse",
+    "lines": [
+      "U4"
+    ],
+    "rbls": [
+      4407,
+      4430
+    ]
+  },
+  {
+    "diva": "60200188",
+    "name": "Burggasse-Stadthalle",
+    "lines": [
+      "U6"
+    ],
+    "rbls": [
+      4609,
+      4620
+    ]
+  },
+  {
+    "diva": "60200234",
+    "name": "Donauinsel",
+    "lines": [
+      "U1"
+    ],
+    "rbls": [
+      4108,
+      4121
+    ]
+  },
+  {
+    "diva": "60200282",
+    "name": "Donaumarina",
+    "lines": [
+      "U2"
+    ],
+    "rbls": [
+      4255,
+      4268
+    ]
+  },
+  {
+    "diva": "60201278",
+    "name": "Donauspital",
+    "lines": [
+      "U2"
+    ],
+    "rbls": [
+      4252,
+      4271
+    ]
+  },
+  {
+    "diva": "60200290",
+    "name": "Donaustadtbrücke",
+    "lines": [
+      "U2"
+    ],
+    "rbls": [
+      4256,
+      4267
+    ]
+  },
+  {
+    "diva": "60200500",
+    "name": "Dresdner Straße",
+    "lines": [
+      "U6"
+    ],
+    "rbls": [
+      4642,
+      4649
+    ]
+  },
+  {
+    "diva": "60200425",
+    "name": "Enkplatz",
+    "lines": [
+      "U3"
+    ],
+    "rbls": [
+      4936,
+      4939
+    ]
+  },
+  {
+    "diva": "60200289",
+    "name": "Erdberg",
+    "lines": [
+      "U3"
+    ],
+    "rbls": [
+      4900,
+      4917
+    ]
+  },
+  {
+    "diva": "60200285",
+    "name": "Erlaaer Straße",
+    "lines": [
+      "U6"
+    ],
+    "rbls": [
+      4632,
+      4637
+    ]
+  },
+  {
+    "diva": "60200334",
+    "name": "Floridsdorf",
+    "lines": [
+      "U6"
+    ],
+    "rbls": [
+      4645,
+      4646
+    ]
+  },
+  {
+    "diva": "60200357",
+    "name": "Friedensbrücke",
+    "lines": [
+      "U4"
+    ],
+    "rbls": [
+      4404,
+      4433
+    ]
+  },
+  {
+    "diva": "60201749",
+    "name": "Gasometer",
+    "lines": [
+      "U3"
+    ],
+    "rbls": [
+      4934,
+      4941
+    ]
+  },
+  {
+    "diva": "60201859",
+    "name": "Großfeldsiedlung",
+    "lines": [
+      "U1"
+    ],
+    "rbls": [
+      4184,
+      4189
+    ]
+  },
+  {
+    "diva": "60200436",
+    "name": "Gumpendorfer Straße",
+    "lines": [
+      "U6"
+    ],
+    "rbls": [
+      4611,
+      4618
+    ]
+  },
+  {
+    "diva": "60201705",
+    "name": "Handelskai",
+    "lines": [
+      "U6"
+    ],
+    "rbls": [
+      4643,
+      4648
+    ]
+  },
+  {
+    "diva": "60200473",
+    "name": "Hardeggasse",
+    "lines": [
+      "U2"
+    ],
+    "rbls": [
+      4253,
+      4270
+    ]
+  },
+  {
+    "diva": "60201349",
+    "name": "Hauptbahnhof",
+    "lines": [
+      "U1"
+    ],
+    "rbls": [
+      4105,
+      4124
+    ]
+  },
+  {
+    "diva": "60200487",
+    "name": "Hausfeldstraße",
+    "lines": [
+      "U2"
+    ],
+    "rbls": [
+      4274,
+      4279
+    ]
+  },
+  {
+    "diva": "60200491",
+    "name": "Heiligenstadt",
+    "lines": [
+      "U4"
+    ],
+    "rbls": [
+      4402
+    ]
+  },
+  {
+    "diva": "60200506",
+    "name": "Herrengasse",
+    "lines": [
+      "U3"
+    ],
+    "rbls": [
+      4907,
+      4910
+    ]
+  },
+  {
+    "diva": "60200520",
+    "name": "Hietzing",
+    "lines": [
+      "U4"
+    ],
+    "rbls": [
+      4409,
+      4428
+    ]
+  },
+  {
+    "diva": "60200560",
+    "name": "Hütteldorf",
+    "lines": [
+      "U4"
+    ],
+    "rbls": [
+      4401,
+      4436
+    ]
+  },
+  {
+    "diva": "60201035",
+    "name": "Hütteldorfer Straße",
+    "lines": [
+      "U3"
+    ],
+    "rbls": [
+      4928,
+      4933
+    ]
+  },
+  {
+    "diva": "60201667",
+    "name": "Jägerstraße",
+    "lines": [
+      "U6"
+    ],
+    "rbls": [
+      4641,
+      4650
+    ]
+  },
+  {
+    "diva": "60200606",
+    "name": "Johnstraße",
+    "lines": [
+      "U3"
+    ],
+    "rbls": [
+      4925,
+      4926
+    ]
+  },
+  {
+    "diva": "60200615",
+    "name": "Josefstädter Straße",
+    "lines": [
+      "U6"
+    ],
+    "rbls": [
+      4607,
+      4622
+    ]
+  },
+  {
+    "diva": "60200627",
+    "name": "Kagran",
+    "lines": [
+      "U1"
+    ],
+    "rbls": [
+      4102,
+      4127
+    ]
+  },
+  {
+    "diva": "60200633",
+    "name": "Kagraner Platz",
+    "lines": [
+      "U1"
+    ],
+    "rbls": [
+      4181,
+      4186
+    ]
+  },
+  {
+    "diva": "60200641",
+    "name": "Kaisermühlen-VIC",
+    "lines": [
+      "U1"
+    ],
+    "rbls": [
+      4106,
+      4123
+    ]
+  },
+  {
+    "diva": "60200653",
+    "name": "Kardinal-Nagl-Platz",
+    "lines": [
+      "U3"
+    ],
+    "rbls": [
+      4902,
+      4915
+    ]
+  },
+  {
+    "diva": "60200657",
+    "name": "Karlsplatz",
+    "lines": [
+      "U1",
+      "U2",
+      "U4"
+    ],
+    "rbls": [
+      4109,
+      4120,
+      4202,
+      4213,
+      4416,
+      4421
+    ]
+  },
+  {
+    "diva": "60201317",
+    "name": "Kendlerstraße",
+    "lines": [
+      "U3"
+    ],
+    "rbls": [
+      4929,
+      4932
+    ]
+  },
+  {
+    "diva": "60200666",
+    "name": "Keplerplatz",
+    "lines": [
+      "U1"
+    ],
+    "rbls": [
+      4103,
+      4126
+    ]
+  },
+  {
+    "diva": "60200670",
+    "name": "Kettenbrückengasse",
+    "lines": [
+      "U4"
+    ],
+    "rbls": [
+      4418,
+      4419
+    ]
+  },
+  {
+    "diva": "60201893",
+    "name": "Krieau",
+    "lines": [
+      "U2"
+    ],
+    "rbls": [
+      4258,
+      4265
+    ]
+  },
+  {
+    "diva": "60200820",
+    "name": "Längenfeldgasse",
+    "lines": [
+      "U4",
+      "U6"
+    ],
+    "rbls": [
+      4437,
+      4438,
+      4612,
+      4617
+    ]
+  },
+  {
+    "diva": "60200769",
+    "name": "Leopoldau",
+    "lines": [
+      "U1"
+    ],
+    "rbls": [
+      4185,
+      4190
+    ]
+  },
+  {
+    "diva": "60200827",
+    "name": "Margaretengürtel",
+    "lines": [
+      "U4"
+    ],
+    "rbls": [
+      4415,
+      4422
+    ]
+  },
+  {
+    "diva": "60201015",
+    "name": "Meidling",
+    "lines": [
+      "U6"
+    ],
+    "rbls": [
+      4614,
+      4615
+    ]
+  },
+  {
+    "diva": "60200863",
+    "name": "Meidling Hauptstraße",
+    "lines": [
+      "U4"
+    ],
+    "rbls": [
+      4413,
+      4424
+    ]
+  },
+  {
+    "diva": "60201892",
+    "name": "Messe-Prater",
+    "lines": [
+      "U2"
+    ],
+    "rbls": [
+      4259,
+      4264
+    ]
+  },
+  {
+    "diva": "60200874",
+    "name": "Michelbeuern-AKH",
+    "lines": [
+      "U6"
+    ],
+    "rbls": [
+      4605,
+      4624
+    ]
+  },
+  {
+    "diva": "60200835",
+    "name": "Museumsquartier",
+    "lines": [
+      "U2"
+    ],
+    "rbls": [
+      4204,
+      4211
+    ]
+  },
+  {
+    "diva": "60200916",
+    "name": "Nestroyplatz",
+    "lines": [
+      "U1"
+    ],
+    "rbls": [
+      4114,
+      4115
+    ]
+  },
+  {
+    "diva": "60200056",
+    "name": "Neubaugasse",
+    "lines": [
+      "U3"
+    ],
+    "rbls": [
+      4918,
+      4923
+    ]
+  },
+  {
+    "diva": "60201668",
+    "name": "Neue Donau",
+    "lines": [
+      "U6"
+    ],
+    "rbls": [
+      4644,
+      4647
+    ]
+  },
+  {
+    "diva": "60201481",
+    "name": "Neulaa",
+    "lines": [
+      "U1"
+    ],
+    "rbls": [
+      4132,
+      4135
+    ]
+  },
+  {
+    "diva": "60200937",
+    "name": "Niederhofstraße",
+    "lines": [
+      "U6"
+    ],
+    "rbls": [
+      4613,
+      4616
+    ]
+  },
+  {
+    "diva": "60200950",
+    "name": "Nußdorfer Straße",
+    "lines": [
+      "U6"
+    ],
+    "rbls": [
+      4603,
+      4626
+    ]
+  },
+  {
+    "diva": "60200956",
+    "name": "Ober St. Veit",
+    "lines": [
+      "U4"
+    ],
+    "rbls": [
+      4403,
+      4434
+    ]
+  },
+  {
+    "diva": "60200949",
+    "name": "Oberlaa",
+    "lines": [
+      "U1"
+    ],
+    "rbls": [
+      4133,
+      4134
+    ]
+  },
+  {
+    "diva": "60200981",
+    "name": "Ottakring",
+    "lines": [
+      "U3"
+    ],
+    "rbls": [
+      4930,
+      4931
+    ]
+  },
+  {
+    "diva": "60201007",
+    "name": "Perfektastraße",
+    "lines": [
+      "U6"
+    ],
+    "rbls": [
+      4633,
+      4636
+    ]
+  },
+  {
+    "diva": "60201018",
+    "name": "Pilgramgasse",
+    "lines": [
+      "U4"
+    ],
+    "rbls": [
+      4417,
+      4420
+    ]
+  },
+  {
+    "diva": "60201040",
+    "name": "Praterstern",
+    "lines": [
+      "U1",
+      "U2"
+    ],
+    "rbls": [
+      4112,
+      4117,
+      4260,
+      4263
+    ]
+  },
+  {
+    "diva": "60201072",
+    "name": "Rathaus",
+    "lines": [
+      "U2"
+    ],
+    "rbls": [
+      4205,
+      4210
+    ]
+  },
+  {
+    "diva": "60201860",
+    "name": "Rennbahnweg",
+    "lines": [
+      "U1"
+    ],
+    "rbls": [
+      4182,
+      4187
+    ]
+  },
+  {
+    "diva": "60201095",
+    "name": "Reumannplatz",
+    "lines": [
+      "U1"
+    ],
+    "rbls": [
+      4101,
+      4128
+    ]
+  },
+  {
+    "diva": "60201104",
+    "name": "Rochusgasse",
+    "lines": [
+      "U3"
+    ],
+    "rbls": [
+      4903,
+      4914
+    ]
+  },
+  {
+    "diva": "60201124",
+    "name": "Roßauer Lände",
+    "lines": [
+      "U4"
+    ],
+    "rbls": [
+      4406,
+      4431
+    ]
+  },
+  {
+    "diva": "60201199",
+    "name": "Schlachthausgasse",
+    "lines": [
+      "U3"
+    ],
+    "rbls": [
+      4901,
+      4916
+    ]
+  },
+  {
+    "diva": "60201211",
+    "name": "Schönbrunn",
+    "lines": [
+      "U4"
+    ],
+    "rbls": [
+      4411,
+      4426
+    ]
+  },
+  {
+    "diva": "60201182",
+    "name": "Schottenring",
+    "lines": [
+      "U2",
+      "U4"
+    ],
+    "rbls": [
+      4201,
+      4214,
+      4408,
+      4429
+    ]
+  },
+  {
+    "diva": "60201184",
+    "name": "Schottentor",
+    "lines": [
+      "U2"
+    ],
+    "rbls": [
+      4203,
+      4212
+    ]
+  },
+  {
+    "diva": "60201198",
+    "name": "Schwedenplatz",
+    "lines": [
+      "U1",
+      "U4"
+    ],
+    "rbls": [
+      4113,
+      4116,
+      4410,
+      4427
+    ]
+  },
+  {
+    "diva": "60201200",
+    "name": "Schweglerstraße",
+    "lines": [
+      "U3"
+    ],
+    "rbls": [
+      4924,
+      4927
+    ]
+  },
+  {
+    "diva": "60200942",
+    "name": "Seestadt",
+    "lines": [
+      "U2"
+    ],
+    "rbls": [
+      4276,
+      4277
+    ]
+  },
+  {
+    "diva": "60201235",
+    "name": "Siebenhirten",
+    "lines": [
+      "U6"
+    ],
+    "rbls": [
+      4634,
+      4635
+    ]
+  },
+  {
+    "diva": "60201260",
+    "name": "Simmering",
+    "lines": [
+      "U3"
+    ],
+    "rbls": [
+      4937,
+      4938
+    ]
+  },
+  {
+    "diva": "60201062",
+    "name": "Spittelau",
+    "lines": [
+      "U4",
+      "U6"
+    ],
+    "rbls": [
+      4439,
+      4440,
+      4627,
+      4651
+    ]
+  },
+  {
+    "diva": "60201894",
+    "name": "Stadion",
+    "lines": [
+      "U2"
+    ],
+    "rbls": [
+      4257,
+      4266
+    ]
+  },
+  {
+    "diva": "60201299",
+    "name": "Stadlau",
+    "lines": [
+      "U2"
+    ],
+    "rbls": [
+      4254,
+      4269
+    ]
+  },
+  {
+    "diva": "60201305",
+    "name": "Stadtpark",
+    "lines": [
+      "U4"
+    ],
+    "rbls": [
+      4414,
+      4423
+    ]
+  },
+  {
+    "diva": "60201320",
+    "name": "Stephansplatz",
+    "lines": [
+      "U1",
+      "U3"
+    ],
+    "rbls": [
+      4111,
+      4118,
+      4906,
+      4911
+    ]
+  },
+  {
+    "diva": "60200245",
+    "name": "Stubentor",
+    "lines": [
+      "U3"
+    ],
+    "rbls": [
+      4905,
+      4912
+    ]
+  },
+  {
+    "diva": "60201891",
+    "name": "Taborstraße",
+    "lines": [
+      "U2"
+    ],
+    "rbls": [
+      4261,
+      4262
+    ]
+  },
+  {
+    "diva": "60201366",
+    "name": "Taubstummengasse",
+    "lines": [
+      "U1"
+    ],
+    "rbls": [
+      4107,
+      4122
+    ]
+  },
+  {
+    "diva": "60201372",
+    "name": "Thaliastraße",
+    "lines": [
+      "U6"
+    ],
+    "rbls": [
+      4608,
+      4621
+    ]
+  },
+  {
+    "diva": "60201573",
+    "name": "Troststraße",
+    "lines": [
+      "U1"
+    ],
+    "rbls": [
+      4129,
+      4138
+    ]
+  },
+  {
+    "diva": "60201394",
+    "name": "Tscherttegasse",
+    "lines": [
+      "U6"
+    ],
+    "rbls": [
+      4629,
+      4640
+    ]
+  },
+  {
+    "diva": "60201404",
+    "name": "Unter St. Veit",
+    "lines": [
+      "U4"
+    ],
+    "rbls": [
+      4405,
+      4432
+    ]
+  },
+  {
+    "diva": "60201430",
+    "name": "Volkstheater",
+    "lines": [
+      "U2",
+      "U3"
+    ],
+    "rbls": [
+      4206,
+      4209,
+      4908,
+      4909
+    ]
+  },
+  {
+    "diva": "60201433",
+    "name": "Vorgartenstraße",
+    "lines": [
+      "U1"
+    ],
+    "rbls": [
+      4110,
+      4119
+    ]
+  },
+  {
+    "diva": "60201510",
+    "name": "Währinger Straße-Volksoper",
+    "lines": [
+      "U6"
+    ],
+    "rbls": [
+      4604,
+      4625
+    ]
+  },
+  {
+    "diva": "60201468",
+    "name": "Westbahnhof",
+    "lines": [
+      "U3",
+      "U6"
+    ],
+    "rbls": [
+      4610,
+      4619,
+      4920,
+      4921
+    ]
+  },
+  {
+    "diva": "60200743",
+    "name": "Wien Mitte-Landstraße",
+    "lines": [
+      "U3",
+      "U4"
+    ],
+    "rbls": [
+      4412,
+      4425,
+      4904,
+      4913
+    ]
+  },
+  {
+    "diva": "60201530",
+    "name": "Zieglergasse",
+    "lines": [
+      "U3"
+    ],
+    "rbls": [
+      4919,
+      4922
+    ]
+  },
+  {
+    "diva": "60200399",
+    "name": "Zippererstraße",
+    "lines": [
+      "U3"
+    ],
+    "rbls": [
+      4935,
+      4940
+    ]
+  }
+]

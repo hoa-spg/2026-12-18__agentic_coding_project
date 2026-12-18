@@ -1,0 +1,40 @@
+# U-Bahn Wien: Pünktlichkeit
+
+Lokale Browser-App: Station wählen, nächste U-Bahn-Züge mit Live-Verspätung und Pünktlichkeitsbewertung sehen. Kein Login, kein Hosting.
+
+## Start
+
+```bash
+npm install
+npm run dev
+```
+
+Die App läuft unter der von Vite ausgegebenen lokalen Adresse (standardmäßig `http://localhost:5173`). Aktualisiert wird alle 30 Sekunden; der Proxy cachet 25 Sekunden.
+
+## Befehle
+
+| Befehl | Zweck |
+| --- | --- |
+| `npm run dev` | Entwicklungsserver inklusive `/api/departures` |
+| `npm run build` | Typprüfung und Produktionsbuild |
+| `npm run typecheck` | TypeScript ohne Emission |
+| `npm run lint` | ESLint |
+| `npm test` | Unit-Tests mit Vitest |
+| `npm run generate:stations` | Stationskatalog neu aus den OGD-CSVs erzeugen |
+
+## Aufbau
+
+- `src/data/stations.json`: statischer Katalog mit `diva`, `name`, `lines`, `rbls` (98 Stationen).
+- `server/departures.ts`: Vite-Middleware, ein WL-Request pro Station mit allen RBLs, 25-s-Cache, Fehlerzustände.
+- `src/lib/normalize.ts`: Filter auf `ptMetro`, Deduplizierung, Verspätung und Statuslogik.
+- `src/App.tsx` und `src/components/`: Suche, Linienfilter, Favoriten, Abfahrtstafel, Störungen.
+
+Pünktlich ist eine Verspätung von −60 s bis +180 s. Ohne `timeReal` oder mit `realtimeSupported = false` wird nur die Planzeit angezeigt.
+
+## Datenquellen
+
+- Wiener Linien OGD Realtime (`/ogd_realtime/monitor`), live über den lokalen Proxy.
+- Stadt Wien OGD-CSVs: `wienerlinien-ogd-haltestellen.csv`, `wienerlinien-ogd-steige.csv`, `wienerlinien-ogd-linien.csv` (CC BY 4.0).
+- Die offiziellen Daten enthalten U1–U4 und U6, aber keine U5.
+
+Die Pünktlichkeitsregel folgt der ÖffiGo-Definition; ÖffiGo-Daten werden nicht verwendet.
