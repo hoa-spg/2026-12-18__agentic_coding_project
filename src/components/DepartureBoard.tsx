@@ -1,4 +1,5 @@
 import { formatAge, formatCountdown, formatDelay, formatTime, statusLabel } from '../lib/format';
+import { limitDepartures } from '../lib/limit';
 import { formatPunctuality, summarizePunctuality } from '../lib/punctuality';
 
 import { t, type Locale } from '../lib/i18n';
@@ -12,14 +13,15 @@ interface Props {
 }
 
 export function DepartureBoard({ departures, updatedAt, now, locale }: Props) {
+  const limited = limitDepartures(departures);
   const groups = new Map<string, Departure[]>();
-  for (const departure of departures) {
+  for (const departure of limited) {
     const key = `${departure.line}|${departure.towards}`;
     const group = groups.get(key) ?? [];
     group.push(departure);
     groups.set(key, group);
   }
-  const punctuality = formatPunctuality(summarizePunctuality(departures));
+  const punctuality = formatPunctuality(summarizePunctuality(limited));
 
   return (
     <section className="panel board" aria-labelledby="board-heading">
@@ -33,7 +35,7 @@ export function DepartureBoard({ departures, updatedAt, now, locale }: Props) {
         </p>
       </div>
 
-      {departures.length === 0 ? (
+      {limited.length === 0 ? (
         <p>{t(locale, 'noDepartures')}</p>
       ) : (
         [...groups].map(([key, group]) => (

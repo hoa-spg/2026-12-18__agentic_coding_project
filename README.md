@@ -27,10 +27,11 @@ Die App läuft unter der von Vite ausgegebenen lokalen Adresse (standardmäßig 
 - `src/data/stations.json`: statischer Katalog mit `diva`, `name`, `lines`, `rbls` (98 Stationen).
 - `server/departures.ts`: Vite-Middleware, ein WL-Request pro Station mit allen RBLs, 25-s-Cache, Fehlerzustände.
 - `src/lib/normalize.ts`: Filter auf `ptMetro`, Deduplizierung, Verspätung und Statuslogik.
+- `src/lib/limit.ts`: begrenzt die Abfahrten auf höchstens 4 pro Linie/Richtung (im Proxy angewendet).
 - `src/lib/i18n.ts`: Oberflächentexte auf Deutsch und Englisch; Sprache folgt der Browsersprache und ist im Header umschaltbar.
 - `src/App.tsx` und `src/components/`: Suche, Linienfilter, Favoriten (ohne Limit), Abfahrtstafel, Störungen.
 
-Pünktlich ist eine Verspätung von −60 s bis +180 s. Ohne `timeReal` oder mit `realtimeSupported = false` wird nur die Planzeit angezeigt.
+Pünktlich ist eine Verspätung von −60 s bis +180 s. Ohne `timeReal` oder mit `realtimeSupported = false` wird nur die Planzeit angezeigt. Pro Linie/Richtung werden höchstens 4 Abfahrten angezeigt; die Begrenzung erfolgt bereits im Proxy.
 
 ## Datenquellen
 

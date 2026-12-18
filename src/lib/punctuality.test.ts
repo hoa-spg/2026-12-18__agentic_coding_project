@@ -9,9 +9,9 @@ function departure(status: DepartureStatus): Departure {
     towards: 'Leopoldau',
     platform: null,
     plannedAt: null,
-    realAt: status === 'keine Echtzeit' ? null : '2026-12-18T14:00:00.000Z',
+    realAt: status === 'noRealtime' ? null : '2026-12-18T14:00:00.000Z',
     countdown: null,
-    delaySec: status === 'keine Echtzeit' ? null : 0,
+    delaySec: status === 'noRealtime' ? null : 0,
     status,
     onStop: false,
   };
@@ -20,13 +20,13 @@ function departure(status: DepartureStatus): Departure {
 describe('Live-Pünktlichkeitsquote', () => {
   it('zählt früh und spät als unpünktlich und lässt keine Echtzeit außen vor', () => {
     const summary = summarizePunctuality([
-      departure('pünktlich'),
-      departure('pünktlich'),
-      departure('pünktlich'),
-      departure('früh'),
-      departure('spät'),
-      departure('keine Echtzeit'),
-      departure('keine Echtzeit'),
+      departure('onTime'),
+      departure('onTime'),
+      departure('onTime'),
+      departure('early'),
+      departure('late'),
+      departure('noRealtime'),
+      departure('noRealtime'),
     ]);
 
     expect(summary).toEqual({ onTime: 3, rated: 5 });

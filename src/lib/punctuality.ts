@@ -10,9 +10,9 @@ export function summarizePunctuality(departures: Departure[]): PunctualitySummar
   let rated = 0;
 
   for (const departure of departures) {
-    if (departure.status === 'keine Echtzeit') continue;
+    if (departure.status === 'noRealtime') continue;
     rated += 1;
-    if (departure.status === 'pünktlich') onTime += 1;
+    if (departure.status === 'onTime') onTime += 1;
   }
 
   return { onTime, rated };
