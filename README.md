@@ -38,3 +38,7 @@ Pünktlich ist eine Verspätung von −60 s bis +180 s. Ohne `timeReal` oder mit
 - Die offiziellen Daten enthalten U1–U4 und U6, aber keine U5.
 
 Die Pünktlichkeitsregel folgt der ÖffiGo-Definition; ÖffiGo-Daten werden nicht verwendet.
+
+## Mitarbeit
+
+Es wird ausschließlich auf Feature-Branches gearbeitet: `feature/<issue-nr>-<kurzname>`, z. B. `feature/7-dark-bright-mode`. Direkte Commits auf `main` sind nicht erlaubt; Änderungen kommen per Pull Request zurück.
