@@ -28,6 +28,7 @@ Die App läuft unter der von Vite ausgegebenen lokalen Adresse (standardmäßig 
 - `server/departures.ts`: Vite-Middleware, ein WL-Request pro Station mit allen RBLs, 25-s-Cache, Fehlerzustände.
 - `src/lib/normalize.ts`: Filter auf `ptMetro`, Deduplizierung, Verspätung und Statuslogik.
 - `src/lib/i18n.ts`: Oberflächentexte auf Deutsch und Englisch; Sprache folgt der Browsersprache und ist im Header umschaltbar.
+- `src/lib/theme.ts`: Darstellung folgt standardmäßig `prefers-color-scheme` und ist im Header zwischen System, Hell und Dunkel umschaltbar (`localStorage`-Key `ubahn-wien:theme`).
 - `src/App.tsx` und `src/components/`: Suche, Linienfilter, Favoriten (ohne Limit), Abfahrtstafel, Störungen.
 
 Pünktlich ist eine Verspätung von −60 s bis +180 s. Ohne `timeReal` oder mit `realtimeSupported = false` wird nur die Planzeit angezeigt.

@@ -12,6 +12,26 @@
   --red: #ff6b6b;
   --blue: #7ab7ff;
   --grey: #9aa1b8;
+  --input-bg: #141725;
+  --button-bg: #2b3148;
+  --badge-text: #10121b;
+}
+
+:root[data-theme='light'] {
+  color-scheme: light;
+  --bg: #f4f6fb;
+  --panel: #ffffff;
+  --border: #c3c9d9;
+  --text: #141826;
+  --muted: #4d5570;
+  --accent: #1d4ed8;
+  --green: #157347;
+  --red: #b42318;
+  --blue: #1d4ed8;
+  --grey: #5b6478;
+  --input-bg: #ffffff;
+  --button-bg: #e7ebf5;
+  --badge-text: #ffffff;
 }
 
 * {
@@ -39,7 +59,14 @@ select {
   gap: 0.5rem;
 }
 
-.language-select {
+.header-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.setting-select {
   display: flex;
   align-items: center;
   gap: 0.4rem;
@@ -50,7 +77,7 @@ select {
 
 select {
   color: var(--text);
-  background: #141725;
+  background: var(--input-bg);
   border: 1px solid var(--border);
   border-radius: 0.5rem;
   padding: 0.3rem 0.5rem;
@@ -64,7 +91,7 @@ select:focus-visible {
 button {
   cursor: pointer;
   color: inherit;
-  background: #2b3148;
+  background: var(--button-bg);
   border: 1px solid var(--border);
   border-radius: 0.5rem;
   padding: 0.4rem 0.7rem;
@@ -90,7 +117,7 @@ input[type='search'] {
   padding: 0.6rem 0.75rem;
   border: 1px solid var(--border);
   border-radius: 0.5rem;
-  background: #141725;
+  background: var(--input-bg);
   color: var(--text);
 }
 
@@ -214,7 +241,7 @@ legend {
   font-size: 0.8rem;
   font-weight: 800;
   background: var(--grey);
-  color: #10121b;
+  color: var(--badge-text);
 }
 
 .line-badge {

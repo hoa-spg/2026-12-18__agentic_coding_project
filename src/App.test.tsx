@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import App from './App';
 import { stations } from './lib/stations';
@@ -157,5 +157,53 @@ describe('App', () => {
     renderApp();
     expect(await screen.findByText('Richtung Leopoldau')).toBeTruthy();
     expect(screen.queryByText('Next trains')).toBeNull();
+  });
+
+  it('schaltet die Darstellung um und behält sie über einen Reload', () => {
+    const view = renderApp();
+    expect(document.documentElement.dataset.theme).toBe('dark');
+
+    fireEvent.change(screen.getByLabelText('Darstellung'), { target: { value: 'light' } });
+
+    expect(document.documentElement.dataset.theme).toBe('light');
+    expect(document.documentElement.style.colorScheme).toBe('light');
+    expect(localStorage.getItem('ubahn-wien:theme')).toBe('light');
+
+    view.unmount();
+    renderApp();
+    expect(document.documentElement.dataset.theme).toBe('light');
+  });
+
+  it('folgt bei System der Browsereinstellung und reagiert auf Wechsel', () => {
+    let dark = false;
+    let listener: (() => void) | undefined;
+    vi.stubGlobal(
+      'matchMedia',
+      vi.fn((query: string) => ({
+        get matches() {
+          return query === '(prefers-color-scheme: dark)' ? dark : false;
+        },
+        media: query,
+        addEventListener: (_event: string, callback: () => void) => {
+          listener = callback;
+        },
+        removeEventListener: vi.fn(),
+      })),
+    );
+
+    renderApp();
+    expect(document.documentElement.dataset.theme).toBe('light');
+
+    dark = true;
+    act(() => listener?.());
+    expect(document.documentElement.dataset.theme).toBe('dark');
+  });
+
+  it('zeigt die Theme-Beschriftung auf Englisch', async () => {
+    setBrowserLanguages(['en-US', 'en']);
+    renderApp();
+
+    expect(await screen.findByLabelText('Theme')).toBeTruthy();
+    expect(screen.getByRole('option', { name: 'Light' })).toBeTruthy();
   });
 });
